@@ -2,6 +2,7 @@ import Add from '@mui/icons-material/Add'
 import EditOutlined from '@mui/icons-material/EditOutlined'
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
+import Chip from '@mui/material/Chip'
 import Dialog from '@mui/material/Dialog'
 import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
@@ -15,13 +16,13 @@ import Typography from '@mui/material/Typography'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { aLeDroit, api, ErreurApi } from '../api/client'
 import { useReference } from '../api/reference'
-import { aujourdhuiIso, dateFr, enCoursLe, euros, idDe, PERIODICITES, type Tarif } from '../api/types'
+import { aujourdhuiIso, dateFr, enCoursLe, euros, idDe, PERIODICITES, TYPES_FICHE, type Tarif } from '../api/types'
 import { ChampDate } from '../composants/ChampDate'
 import { EtiquetteAssociation } from '../composants/Etiquette'
 import { LigneHistorique, Section } from '../composants/Section'
 
-type Saisie = { categorie: string, association: string, periodicite: Tarif['periodicite'], montant: string, debut: string, fin: string, decision: string }
-const VIDE: Saisie = { categorie: '', association: '', periodicite: 'mensuelle', montant: '', debut: '', fin: '', decision: '' }
+type Saisie = { categorie: string, association: string, typeFiche: string, periodicite: Tarif['periodicite'], montant: string, debut: string, fin: string, decision: string }
+const VIDE: Saisie = { categorie: '', association: '', typeFiche: '', periodicite: 'mensuelle', montant: '', debut: '', fin: '', decision: '' }
 
 /**
  * Tarifs votés en AG, par catégorie : montant par mois ou par an, période de validité. Ils
@@ -45,7 +46,7 @@ export function Tarifs() {
 
   function ouvrir(t: Tarif | 'nouveau') {
     setSaisie(t === 'nouveau' ? { ...VIDE, debut: `${aujourdhui.slice(0, 4)}-01-01` } : {
-      categorie: idDe(t.categorie) ?? '', association: idDe(t.association) ?? '', periodicite: t.periodicite,
+      categorie: idDe(t.categorie) ?? '', association: idDe(t.association) ?? '', typeFiche: t.typeFiche ?? '', periodicite: t.periodicite,
       montant: String(Number(t.montant)), debut: t.debut.slice(0, 10), fin: t.fin?.slice(0, 10) ?? '', decision: t.decision ?? '',
     })
     setConfirmer(false)
@@ -69,6 +70,7 @@ export function Tarifs() {
     const corps = {
       categorie: `/api/categories/${saisie.categorie}`,
       association: saisie.association ? `/api/organisations/${saisie.association}` : null,
+      typeFiche: saisie.typeFiche || null,
       periodicite: saisie.periodicite, montant: saisie.montant.replace(',', '.'),
       debut: saisie.debut, fin: saisie.fin || null, decision: saisie.decision,
     }
@@ -104,8 +106,9 @@ export function Tarifs() {
             const asso = ref?.organisations.find((o) => o.id === idDe(t.association))
             return (
               <LigneHistorique key={t.id} enCours={enCours}>
-                <Typography sx={{ fontWeight: 600, minWidth: 110 }}>{euros(t.montant)} {PERIODICITES[t.periodicite]}</Typography>
+                <Typography sx={{ fontWeight: 600, minWidth: 110 }}>{Number(t.montant) === 0 ? 'Gratuit' : `${euros(t.montant)} ${PERIODICITES[t.periodicite]}`}</Typography>
                 {asso ? <EtiquetteAssociation organisation={asso} /> : <Typography variant="body2" color="text.secondary">toutes associations</Typography>}
+                {t.typeFiche && <Chip size="small" variant="outlined" label={TYPES_FICHE[t.typeFiche]} />}
                 <Typography variant="body2" color="text.secondary">
                   {t.fin ? `du ${dateFr(t.debut)} au ${dateFr(t.fin)}` : `depuis le ${dateFr(t.debut)}`}
                   {t.decision && ` · ${t.decision}`}
@@ -131,6 +134,12 @@ export function Tarifs() {
                 slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}>
                 <MenuItem value="">Toutes les associations</MenuItem>
                 {associations.map((o) => <MenuItem key={o.id} value={o.id}>{o.nom}</MenuItem>)}
+              </TextField>
+              <TextField select label="Type de fiche" value={saisie.typeFiche} onChange={(e) => changer('typeFiche')(e.target.value)}
+                slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}
+                helperText="Un tarif propre à un type l'emporte ; 0 € = gratuit (par exemple pour les clubs et associations).">
+                <MenuItem value="">Tous les types</MenuItem>
+                {Object.entries(TYPES_FICHE).map(([code, libelle]) => <MenuItem key={code} value={code}>{libelle}</MenuItem>)}
               </TextField>
               <Stack direction="row" spacing={1.5}>
                 <TextField label="Montant" value={saisie.montant} onChange={(e) => changer('montant')(e.target.value)} required sx={{ flex: 1 }}

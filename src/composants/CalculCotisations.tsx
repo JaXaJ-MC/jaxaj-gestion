@@ -93,7 +93,7 @@ export function CalculCotisations({ personne, apres }: { personne: string, apres
                 {apercu.creees
                   ? <>{apercu.creees} cotisation{apercu.creees > 1 ? 's' : ''} pour {euros(apercu.total)}, dont {apercu.reglees} considérée{apercu.reglees > 1 ? 's' : ''} comme réglée{apercu.reglees > 1 ? 's' : ''}.</>
                   : 'Aucune cotisation à créer.'}
-                {apercu.exemptees > 0 && <> {apercu.exemptees} gratuite{apercu.exemptees > 1 ? 's' : ''} (exemption).</>}
+                {apercu.exemptees > 0 && <> {apercu.exemptees} gratuite{apercu.exemptees > 1 ? 's' : ''} (exemption ou tarif gratuit).</>}
                 {apercu.conservees > 0 && <> {apercu.conservees} période{apercu.conservees > 1 ? 's' : ''} déjà couverte{apercu.conservees > 1 ? 's' : ''}, conservée{apercu.conservees > 1 ? 's' : ''}.</>}
               </Alert>
             )}

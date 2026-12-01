@@ -81,6 +81,7 @@ export interface Tarif {
   id: string
   categorie: string        // IRI
   association: string | null  // IRI ; vide = toutes les associations
+  typeFiche: TypeFiche | null  // vide = tous les types de fiche
   periodicite: 'mensuelle' | 'annuelle' | 'ponctuelle'
   montant: string
   debut: string
