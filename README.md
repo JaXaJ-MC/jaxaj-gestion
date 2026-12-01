@@ -1,13 +1,29 @@
 # Gestion JaXaJ MC
 
-Interface web de l'outil de gestion du club, pensée d'abord pour le smartphone (accueil des événements) et utilisable sur ordinateur. Elle rassemblera peu à peu les écrans de toutes les applications du club ; pour l'instant, les membres :
+Interface web de l'outil de gestion du club, pensée d'abord pour le smartphone (accueil des événements) et utilisable sur ordinateur. Elle rassemblera peu à peu les écrans de toutes les applications du club ; pour l'instant, les membres. Les règles métier (cotisations, tarifs, droits) sont documentées dans `jaxaj-membres/docs/` ; ici, ce que fait l'interface.
 
-- connexion avec un compte de l'appli comptes (`jaxaj-comptes`) ;
-- liste complète des personnes avec l'état de la cotisation du mois ; la saisie filtre la liste sur place et surligne ce qu'elle trouve (sans accents ni majuscules) ; raccourcis « adhésion en cours » et « à payer » ;
-- bouton « Payé ce mois-ci » : choix du moyen de paiement, cotisation du mois créée au tarif et paiement enregistré ;
-- fiche : coordonnées (selon les droits), adhésions avec « changer de niveau » et « clore », rôles (président, trésorier…) avec attribution et fin de mandat, cotisations, accès du jour ;
-- création et modification d'une fiche, nouvelle adhésion ;
-- « Transformer en compte » : crée le compte de la personne, avec ses droits et l'adresse d'envoi de l'invitation.
+## Écrans
+
+- **Connexion** avec un compte de l'appli comptes (`jaxaj-comptes`).
+- **Liste** : toutes les personnes visibles, avec l'état de la cotisation du mois (flèches pour un mois passé, « Payé en <mois> »). Une barre de recherche à pastilles : le texte cherche dans le nom, le prénom et le surnom (sans accents ni majuscules, surligné) ; les pastilles filtrent par type de fiche, état, association, niveau ou rôle. Un menu « Trier par ». Les fiches incomplètes portent un anneau de complétude, les fiches « partis ou dissous » sont à part.
+- **Fiche** : coordonnées (si le droit de voir le détail), temps de full patch et anniversaire, adhésions (changer de niveau, clore, corriger les dates et l'exemption), rôles (attribuer, fin de mandat, corriger), cotisations regroupées par année avec le dû, le réglé et le reste, accès du jour, compte de connexion.
+- **Création et modification d'une fiche** : type (personne, artiste ou groupe, club ou association), statut « nous a quittés » / « n'existe plus », avertissement si une fiche porte déjà ce nom ; nouvelle adhésion, avec les catégories de l'association choisie.
+- **Compte de connexion** : « Transformer en compte », « Modifier les droits », « Désactiver ».
+- **Tarifs** et **Doublons** (administration) : saisie des tarifs par catégorie, association et type de fiche ; fusion des fiches en double.
+
+## La barre de recherche
+
+Les pastilles d'un même type s'ajoutent (OU), les types se combinent (ET) : « Béarn, Euskadi, Full patch, Observateur » donne les full patch et observateurs des deux chapitres, sur une même adhésion du mois. Un rôle avec une association veut dire « ce rôle dans cette association ». Les pastilles, le texte, le tri et le mois restent dans l'adresse de la page, qui se partage ou se met en favori ; le filtre est un confort, pas un contrôle d'accès (voir ci-dessous). Code : `src/filtres.ts` (règle de filtrage), `src/pages/Recherche.tsx`.
+
+Tri par défaut : le bureau (président, vice-président, trésorier… selon le rôle le plus élevé tenu), puis les niveaux dans l'ordre des catégories (full patch d'abord), puis les fiches sans adhésion en cours ; alphabétique dans chaque groupe. En recherche, la pertinence passe d'abord : un nom, prénom ou surnom qui commence par le mot cherché avant une correspondance au milieu. Autres tris : nom, surnom, ancienneté full patch, fiches à compléter, dernière cotisation. Code : `src/tri.ts`.
+
+## Temps de full patch
+
+Calculé dans `src/fullPatch.ts` d'après les adhésions de catégorie full patch, toutes associations confondues. Celles qui se suivent ou se recouvrent sont fusionnées (un passage de la mère à un chapitre ne coupe pas le compteur) ; une interruption s'additionne. Le premier passage donne l'anniversaire, rappelé dans la liste le mois où il tombe.
+
+## Droits : ce que l'interface masque, et ce qu'elle ne garantit pas
+
+Chaque bouton d'écriture suit la capacité qui lui correspond (`peut('inscription' | 'historique' | 'tresorerie', association)` dans `src/api/client.ts`) : nouvelle fiche et adhésion pour l'inscription, corrections, rôles et calcul pour l'historique, « Payé » pour la trésorerie. C'est du confort : le serveur refuse de toute façon ce que le compte n'a pas le droit de faire, et n'envoie que les personnes qu'il peut voir. Voir `jaxaj-membres/docs/droits.md`.
 
 React, TypeScript, Vite, MUI (Material UI) en thème sombre uniquement (`src/theme.ts`) : fonds gris très foncés, barre du haut noire (le Club), vert et violet du Joker éclaircis pour les actions, étiquettes aux couleurs franches de chaque association, lauburu pour Euskadi. Calendrier MUI X, chargé seulement avec la fiche et les formulaires.
 
