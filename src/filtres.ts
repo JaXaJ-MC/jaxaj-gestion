@@ -8,7 +8,7 @@
 import type { LigneListe } from './api/types'
 import { descendDe } from './arbre'
 
-export type TypeJeton = 'fiche' | 'sousType' | 'depend' | 'etat' | 'association' | 'niveau' | 'role'
+export type TypeJeton = 'fiche' | 'sousType' | 'depend' | 'groupe' | 'etat' | 'association' | 'niveau' | 'role'
 
 export interface Jeton {
   type: TypeJeton
@@ -20,6 +20,7 @@ export const TYPES: Record<TypeJeton, string> = {
   fiche: 'Type de fiche',
   sousType: 'Sous-type',
   depend: 'Descend de',
+  groupe: 'Groupe',
   etat: 'État',
   association: 'Association',
   niveau: 'Niveau',
@@ -62,6 +63,8 @@ export function filtrer(l: LigneListe, jetons: Jeton[], parents: Map<string, str
   if (fiches.length && !fiches.includes(l.type)) return { ok: false }
   const sousTypes = de('sousType')
   if (sousTypes.length && !(l.sous_type && sousTypes.includes(l.sous_type))) return { ok: false }
+  const groupes = de('groupe')
+  if (groupes.length && !l.groupes.some((g) => groupes.includes(g))) return { ok: false }
   const racines = de('depend')
   if (racines.length && !racines.some((r) => descendDe(l.id, r, parents))) return { ok: false }
   // Décédés, artistes et structures qui n'existent plus : à part, seulement avec leur pastille.

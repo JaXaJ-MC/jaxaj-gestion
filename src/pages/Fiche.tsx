@@ -23,6 +23,7 @@ import { CalculCotisations } from '../composants/CalculCotisations'
 import { BlocFamille } from '../composants/BlocFamille'
 import { BlocRoles } from '../composants/BlocRoles'
 import { BlocStructure } from '../composants/BlocStructure'
+import { useGroupes } from '../api/groupes'
 import { useStructures } from '../api/structures'
 import { Definitions } from '../composants/Definitions'
 import { EtiquetteAssociation } from '../composants/Etiquette'
@@ -38,6 +39,7 @@ export function Fiche() {
   const [acces, setAcces] = useState<Acces | null>(null)
   const [completude, setCompletude] = useState<Completude | null>(null)
   const { structures } = useStructures()
+  const { groupes } = useGroupes()
   const [roles, setRoles] = useState<Role[]>([])
   const [version, setVersion] = useState(0)  // recharge le bloc des rôles
   const [cloture, setCloture] = useState<string | null>(null)  // erreur de « Clore »
@@ -120,7 +122,7 @@ export function Fiche() {
         </Alert>
       )}
 
-      {personne.type === 'structure' && structures && <BlocStructure id={personne.id} sousType={personne.sousType} structures={structures} />}
+      {personne.type === 'structure' && structures && <BlocStructure id={personne.id} sousType={personne.sousType} structures={structures} groupes={groupes ?? []} />}
 
       {personne.type === 'personne' && personne.detail && <BlocFamille personne={personne.id} />}
 

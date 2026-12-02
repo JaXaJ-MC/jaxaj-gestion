@@ -30,6 +30,7 @@ import { Link, useSearchParams } from 'react-router'
 import { aLeDroit, api, ErreurApi, peut } from '../api/client'
 import { useReference } from '../api/reference'
 import { dateFr, euros, libelleDisparu, ROLES, SOUS_TYPES, TYPES_FICHE, type LigneListe } from '../api/types'
+import { useGroupes } from '../api/groupes'
 import { useStructures } from '../api/structures'
 import { parents } from '../arbre'
 import { AnneauCompletude } from '../composants/Completude'
@@ -56,6 +57,7 @@ const aPayer = (l: LigneListe) => l.mois.statut === 'a_payer' || l.mois.statut =
 export function Recherche() {
   const ref = useReference()
   const { structures } = useStructures()
+  const { groupes } = useGroupes()
   const arbre = useMemo(() => parents(structures ?? []), [structures])
   const [params, setParams] = useSearchParams()
   const [saisie, setSaisie] = useState(params.get('q') ?? '')
@@ -93,12 +95,13 @@ export function Recherche() {
   const options = useMemo<Jeton[]>(() => [
     ...Object.entries(TYPES_FICHE).map(([valeur, libelle]) => ({ type: 'fiche' as const, valeur, libelle })),
     ...Object.entries(SOUS_TYPES).map(([valeur, libelle]) => ({ type: 'sousType' as const, valeur, libelle })),
+    ...(groupes ?? []).map((g) => ({ type: 'groupe' as const, valeur: g.id, libelle: g.nom })),
     ...(structures ?? []).filter((s) => s.statut === 'actif').map((s) => ({ type: 'depend' as const, valeur: s.id, libelle: s.nom })),
     ...Object.entries(ETATS).map(([valeur, libelle]) => ({ type: 'etat' as const, valeur, libelle })),
     ...(ref?.organisations ?? []).filter((o) => o.genre === 'association_jaxaj').map((o) => ({ type: 'association' as const, valeur: o.id, libelle: o.nom })),
     ...(ref?.categories ?? []).map((c) => ({ type: 'niveau' as const, valeur: c.code, libelle: c.libelle })),
     ...Object.entries(ROLES).map(([valeur, libelle]) => ({ type: 'role' as const, valeur, libelle })),
-  ], [ref, structures])
+  ], [ref, structures, groupes])
   const jetons = useMemo(() => depuisAdresse(brut, options), [brut, options])
   const mots = useMemo(() => termes(saisie), [saisie])
   const resultats = useMemo(() => (lignes ?? []).map((l) => ({ l, ...filtrer(l, jetons, arbre) })).filter((r) => r.ok), [lignes, jetons, arbre])

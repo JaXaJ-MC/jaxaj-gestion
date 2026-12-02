@@ -17,6 +17,17 @@ export const libelleDisparu = (type: TypeFiche) => (type === 'personne' ? 'Nous 
 export type SousType = 'club_moto' | 'association' | 'autre'
 export const SOUS_TYPES: Record<SousType, string> = { club_moto: 'Club moto (MC)', association: 'Association', autre: 'Autre' }
 
+/** Un groupe (alliance, réseau) de clubs, d'associations et de chapitres, avec ses membres datés. */
+export interface MembreGroupe {
+  id: string               // identifiant de l'appartenance
+  entite: string           // le club, l'association ou le chapitre
+  nom: string
+  origine: 'organisation' | 'fiche'
+  debut: string | null     // vide = inconnu
+  fin: string | null
+}
+export interface Groupe { id: string, nom: string, commentaire: string | null, membres: MembreGroupe[] }
+
 /** Un nœud de l'arbre « dépend de » : une organisation de l'annuaire ou une fiche de structure. */
 export interface Structure {
   id: string
@@ -173,6 +184,7 @@ export interface LigneListe {
   disparu_le: string | null
   sous_type: SousType | null
   depend_de: string | null
+  groupes: string[]  // groupes dont la fiche est membre aujourd'hui
   adhesion: string | null
   association: string | null
   categorie: string | null

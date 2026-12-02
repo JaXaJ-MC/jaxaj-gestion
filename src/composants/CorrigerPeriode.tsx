@@ -18,14 +18,15 @@ import { ChampDate } from './ChampDate'
  * Corriger une ligne d'historique (adhésion, rôle) saisie avec de mauvaises dates : début et fin
  * modifiables par la gestion ; suppression d'une saisie erronée réservée à l'administration.
  */
-export function CorrigerPeriode({ chemin, libelle, debut, fin, seul, apres, exemption }: {
+export function CorrigerPeriode({ chemin, libelle, debut, fin, seul, apres, exemption, debutFacultatif = false }: {
   chemin: string        // /api/adhesions/{id} ou /api/roles/{id}
   libelle: string       // « Full patch · JaXaJ MC »
-  debut: string
+  debut: string | null
   fin: string | null
   seul: boolean         // seul bouton de la ligne : poussé à droite
   apres: () => void
   exemption?: string | null  // adhésion : motif d'exemption modifiable (undefined = pas de champ)
+  debutFacultatif?: boolean  // début inconnu possible (appartenance à un groupe)
 }) {
   const [ouvert, setOuvert] = useState(false)
   const [nouveauDebut, setNouveauDebut] = useState('')
@@ -36,7 +37,7 @@ export function CorrigerPeriode({ chemin, libelle, debut, fin, seul, apres, exem
   const admin = aLeDroit('membres', 'admin')
 
   function ouvrir() {
-    setNouveauDebut(debut.slice(0, 10))
+    setNouveauDebut(debut?.slice(0, 10) ?? '')
     setNouvelleFin(fin?.slice(0, 10) ?? '')
     setMotif(exemption ?? '')
     setConfirmer(false)
@@ -57,7 +58,7 @@ export function CorrigerPeriode({ chemin, libelle, debut, fin, seul, apres, exem
 
   const enregistrer = (e: FormEvent) => {
     e.preventDefault()
-    agir(() => api('membres', chemin, { methode: 'PATCH', corps: { debut: nouveauDebut, fin: nouvelleFin || null, ...(exemption !== undefined ? { exemption: motif } : {}) } }))
+    agir(() => api('membres', chemin, { methode: 'PATCH', corps: { debut: nouveauDebut || null, fin: nouvelleFin || null, ...(exemption !== undefined ? { exemption: motif } : {}) } }))
   }
 
   return (
@@ -74,7 +75,7 @@ export function CorrigerPeriode({ chemin, libelle, debut, fin, seul, apres, exem
           <DialogContent>
             <Stack spacing={2.2} sx={{ pt: 1 }}>
               <Typography>{libelle}</Typography>
-              <ChampDate libelle="Début" valeur={nouveauDebut} changer={setNouveauDebut} requis />
+              <ChampDate libelle={debutFacultatif ? 'Début (vide = inconnu)' : 'Début'} valeur={nouveauDebut} changer={setNouveauDebut} requis={!debutFacultatif} />
               <ChampDate libelle="Fin (incluse, vide = en cours)" valeur={nouvelleFin} changer={setNouvelleFin} />
               {exemption !== undefined && (
                 <TextField label="Exemption de cotisation (motif)" value={motif} onChange={(e) => setMotif(e.target.value)}
