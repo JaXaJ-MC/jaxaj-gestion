@@ -20,7 +20,10 @@ import { CorrigerPeriode } from '../composants/CorrigerPeriode'
 import { BlocCompte } from '../composants/BlocCompte'
 import { BlocCotisations } from '../composants/BlocCotisations'
 import { CalculCotisations } from '../composants/CalculCotisations'
+import { BlocFamille } from '../composants/BlocFamille'
 import { BlocRoles } from '../composants/BlocRoles'
+import { BlocStructure } from '../composants/BlocStructure'
+import { useStructures } from '../api/structures'
 import { Definitions } from '../composants/Definitions'
 import { EtiquetteAssociation } from '../composants/Etiquette'
 import { LigneHistorique, Section } from '../composants/Section'
@@ -34,6 +37,7 @@ export function Fiche() {
   const [cotisations, setCotisations] = useState<CotisationEtat[]>([])
   const [acces, setAcces] = useState<Acces | null>(null)
   const [completude, setCompletude] = useState<Completude | null>(null)
+  const { structures } = useStructures()
   const [roles, setRoles] = useState<Role[]>([])
   const [version, setVersion] = useState(0)  // recharge le bloc des rôles
   const [cloture, setCloture] = useState<string | null>(null)  // erreur de « Clore »
@@ -115,6 +119,10 @@ export function Fiche() {
           {cloture && <Box sx={{ mt: 0.5 }}>{cloture}</Box>}
         </Alert>
       )}
+
+      {personne.type === 'structure' && structures && <BlocStructure id={personne.id} sousType={personne.sousType} structures={structures} />}
+
+      {personne.type === 'personne' && personne.detail && <BlocFamille personne={personne.id} />}
 
       {fp && (
         <Section titre="Full patch">

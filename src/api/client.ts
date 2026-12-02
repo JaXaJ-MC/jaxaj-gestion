@@ -151,6 +151,11 @@ export function equipeLimitee(): string[] | null {
   return [...new Set(equipe.map(([, , p]) => p))]
 }
 
+/** Peut-il créer et modifier des fiches : administration, gestion, une capacité ou l'accueil ? */
+export function peutEcrireFiches(): boolean {
+  return (contenu?.droits ?? []).some((d) => /^membres:(admin|gestion|inscription|historique|tresorerie|accueil)(:|$)/.test(d))
+}
+
 /** L'utilisateur connecté a-t-il ce droit (« application:role », périmètre éventuel compris) ? */
 export function aLeDroit(application: string, ...roles: string[]): boolean {
   return (contenu?.droits ?? []).some((d) => {

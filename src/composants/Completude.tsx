@@ -14,6 +14,7 @@ export const MANQUANTS: Record<string, string> = {
   email: 'e-mail',
   contact: 'téléphone ou e-mail',
   adresse: 'adresse',
+  soustype: 'sous-type (club moto, association…)',
   adhesion: 'adhésion',
   cotisations: 'cotisations (à calculer)',
 }

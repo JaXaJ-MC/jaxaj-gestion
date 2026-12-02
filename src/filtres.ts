@@ -3,10 +3,12 @@
 // Règle : les pastilles d'un même type s'ajoutent (OU), les types se combinent (ET).
 // « Béarn, Euskadi, Full patch, Observateur » = full patch ou observateur, au Béarn ou à Euskadi,
 // sur une même adhésion du mois. Un rôle avec des associations : rôle tenu dans l'une d'elles.
+// « Descend de X » garde les clubs et associations qui dépendent de X, à toute profondeur.
 
 import type { LigneListe } from './api/types'
+import { descendDe } from './arbre'
 
-export type TypeJeton = 'fiche' | 'etat' | 'association' | 'niveau' | 'role'
+export type TypeJeton = 'fiche' | 'sousType' | 'depend' | 'etat' | 'association' | 'niveau' | 'role'
 
 export interface Jeton {
   type: TypeJeton
@@ -16,6 +18,8 @@ export interface Jeton {
 
 export const TYPES: Record<TypeJeton, string> = {
   fiche: 'Type de fiche',
+  sousType: 'Sous-type',
+  depend: 'Descend de',
   etat: 'État',
   association: 'Association',
   niveau: 'Niveau',
@@ -50,12 +54,16 @@ export function depuisAdresse(texte: string | null, options: Jeton[]): Jeton[] {
 }
 
 /** La personne correspond-elle aux pastilles ? Rend aussi l'adhésion retenue, à afficher. */
-export function filtrer(l: LigneListe, jetons: Jeton[]): { ok: boolean, adhesion?: LigneListe['adhesions'][number] } {
+export function filtrer(l: LigneListe, jetons: Jeton[], parents: Map<string, string | null> = new Map()): { ok: boolean, adhesion?: LigneListe['adhesions'][number] } {
   const de = (t: TypeJeton) => jetons.filter((j) => j.type === t).map((j) => j.valeur)
   const [etats, associations, niveaux, roles] = [de('etat'), de('association'), de('niveau'), de('role')]
   const fiches = de('fiche')
 
   if (fiches.length && !fiches.includes(l.type)) return { ok: false }
+  const sousTypes = de('sousType')
+  if (sousTypes.length && !(l.sous_type && sousTypes.includes(l.sous_type))) return { ok: false }
+  const racines = de('depend')
+  if (racines.length && !racines.some((r) => descendDe(l.id, r, parents))) return { ok: false }
   // Décédés, artistes et structures qui n'existent plus : à part, seulement avec leur pastille.
   if ((l.statut === 'disparu') !== etats.includes('archives')) return { ok: false }
 

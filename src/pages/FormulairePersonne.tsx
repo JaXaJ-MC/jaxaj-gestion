@@ -1,4 +1,5 @@
 import Alert from '@mui/material/Alert'
+import Autocomplete from '@mui/material/Autocomplete'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
@@ -14,15 +15,17 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link as LienRouteur, useNavigate, useParams, useSearchParams } from 'react-router'
 import { api, ErreurApi, equipeLimitee, peut } from '../api/client'
 import { useReference } from '../api/reference'
-import { aujourdhuiIso, libelleDisparu, TYPES_FICHE, type Personne, type TypeFiche } from '../api/types'
+import { aujourdhuiIso, libelleDisparu, SOUS_TYPES, TYPES_FICHE, type Personne, type TypeFiche } from '../api/types'
+import { useStructures } from '../api/structures'
+import { descendants, parents } from '../arbre'
 import { ChampDate } from '../composants/ChampDate'
 
 interface Champs {
-  type: TypeFiche, statut: 'actif' | 'disparu', disparuLe: string, nom: string, prenom: string, surnom: string, dateNaissance: string, telephone: string, email: string,
+  type: TypeFiche, sousType: string, dependDe: string, statut: 'actif' | 'disparu', disparuLe: string, nom: string, prenom: string, surnom: string, dateNaissance: string, telephone: string, email: string,
   ligne1: string, code_postal: string, ville: string, pays: string, commentaire: string
 }
 
-const vide: Champs = { type: 'personne', statut: 'actif', disparuLe: '', nom: '', prenom: '', surnom: '', dateNaissance: '', telephone: '', email: '',
+const vide: Champs = { type: 'personne', sousType: '', dependDe: '', statut: 'actif', disparuLe: '', nom: '', prenom: '', surnom: '', dateNaissance: '', telephone: '', email: '',
   ligne1: '', code_postal: '', ville: '', pays: 'FR', commentaire: '' }
 
 const grille = { display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' }, gap: 2 }
@@ -51,13 +54,17 @@ export function FormulairePersonne() {
     api<Personne>('membres', `/api/personnes/${id}`).then((p) => {
       setDetailVisible(!!p.detail)
       setChamps({
-        type: p.type ?? 'personne', statut: p.statut ?? 'actif', disparuLe: p.disparuLe?.slice(0, 10) ?? '', nom: p.nom, prenom: p.prenom ?? '', surnom: p.surnom ?? '', dateNaissance: p.dateNaissance?.slice(0, 10) ?? '',
+        type: p.type ?? 'personne', sousType: p.sousType ?? '', dependDe: p.dependDe ?? '', statut: p.statut ?? 'actif', disparuLe: p.disparuLe?.slice(0, 10) ?? '', nom: p.nom, prenom: p.prenom ?? '', surnom: p.surnom ?? '', dateNaissance: p.dateNaissance?.slice(0, 10) ?? '',
         telephone: p.telephone ?? '', email: p.email ?? '', commentaire: p.commentaire ?? '',
         ligne1: p.adresse?.ligne1 ?? '', code_postal: p.adresse?.code_postal ?? '', ville: p.adresse?.ville ?? '', pays: p.adresse?.pays ?? 'FR',
       })
     }).catch((e) => setErreur(e))
   }, [id])
 
+  // « Dépend de » : toutes les structures sauf la fiche elle-même et ses descendantes (ce serait une boucle).
+  const { structures } = useStructures()
+  const exclues = new Set(id && structures ? [id, ...descendants(id, parents(structures))] : [])
+  const candidates = (structures ?? []).filter((s) => !exclues.has(s.id) && (s.statut === 'actif' || s.id === champs.dependDe))
   const associationsLimitees = (ref?.organisations ?? []).filter((o) => limitee?.includes(o.id))
   const associationChoisie = association || associationsLimitees[0]?.id || ''
   const voletChoisi = associationsLimitees.find((o) => o.id === associationChoisie)?.volet
@@ -90,7 +97,8 @@ export function FormulairePersonne() {
     const n = (v: string) => v.trim() || null
     // Artiste, club ou association : ni prénom, ni surnom, ni date de naissance.
     const personne = champs.type === 'personne'
-    const corps: Record<string, unknown> = { type: champs.type, statut: champs.statut, disparuLe: champs.statut === 'disparu' ? n(champs.disparuLe) : null, nom: champs.nom.trim(), prenom: personne ? n(champs.prenom) : null, surnom: personne ? n(champs.surnom) : null }
+    const structure = champs.type === 'structure'
+    const corps: Record<string, unknown> = { type: champs.type, sousType: structure ? champs.sousType || null : null, dependDe: structure ? champs.dependDe || null : null, statut: champs.statut, disparuLe: champs.statut === 'disparu' ? n(champs.disparuLe) : null, nom: champs.nom.trim(), prenom: personne ? n(champs.prenom) : null, surnom: personne ? n(champs.surnom) : null }
     if (detail) {
       Object.assign(corps, {
         dateNaissance: personne ? n(champs.dateNaissance) : null, telephone: n(champs.telephone), email: n(champs.email), commentaire: n(champs.commentaire),
@@ -131,6 +139,27 @@ export function FormulairePersonne() {
               {champs.type === 'personne' && <TextField label="Prénom" {...champ('prenom')} />}
               {champs.type === 'personne' && <TextField label="Surnom (nom de route)" {...champ('surnom')} />}
             </Box>
+            {champs.type === 'structure' && (
+              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 2fr' }, gap: 2 }}>
+                <TextField select label="Sous-type" value={champs.sousType} onChange={(e) => setChamps((c) => ({ ...c, sousType: e.target.value }))}
+                  slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }} error={!!erreur?.details.sousType} helperText={erreur?.details.sousType}>
+                  <MenuItem value="">—</MenuItem>
+                  {Object.entries(SOUS_TYPES).map(([code, libelle]) => <MenuItem key={code} value={code}>{libelle}</MenuItem>)}
+                </TextField>
+                <Autocomplete
+                  options={candidates}
+                  value={candidates.find((s) => s.id === champs.dependDe) ?? null}
+                  getOptionLabel={(s) => s.nom}
+                  groupBy={(s) => (s.origine === 'organisation' ? 'JaXaJ' : 'Clubs et associations')}
+                  onChange={(_, s) => setChamps((c) => ({ ...c, dependDe: s?.id ?? '' }))}
+                  noOptionsText="Aucune structure"
+                  renderInput={(p) => (
+                    <TextField {...p} label="Dépend de" error={!!erreur?.details.dependDe}
+                      helperText={erreur?.details.dependDe ?? 'Une association dépend d\'un MC, un MC d\'un MC au-dessus de lui. Vide : sommet.'} />
+                  )}
+                />
+              </Box>
+            )}
             {detail && (
               <>
                 <Box sx={grille}>

@@ -13,6 +13,24 @@ export const TYPES_FICHE: Record<TypeFiche, string> = { personne: 'Personne', ar
 /** « Nous a quittés » pour une personne, « N'existe plus » pour un artiste ou une structure. */
 export const libelleDisparu = (type: TypeFiche) => (type === 'personne' ? 'Nous a quittés' : 'N\'existe plus')
 
+/** Sous-type d'un club ou d'une association. */
+export type SousType = 'club_moto' | 'association' | 'autre'
+export const SOUS_TYPES: Record<SousType, string> = { club_moto: 'Club moto (MC)', association: 'Association', autre: 'Autre' }
+
+/** Un nœud de l'arbre « dépend de » : une organisation de l'annuaire ou une fiche de structure. */
+export interface Structure {
+  id: string
+  nom: string
+  origine: 'organisation' | 'fiche'
+  sousType: string | null   // fiche : SousType ; organisation : son genre
+  dependDe: string | null   // identifiant de l'entité dont elle dépend
+  statut: 'actif' | 'disparu'
+}
+
+/** Un lien famille vu d'une fiche ; `nom` est vide si la personne est hors du périmètre de l'utilisateur. */
+export interface LienFamille { id: string, nature: string | null, personne: string, nom: string | null }
+export interface Famille { familleDe: LienFamille[], famille: LienFamille[] }
+
 export interface Personne {
   id: string
   nom: string
@@ -21,6 +39,8 @@ export interface Personne {
   type: TypeFiche
   statut: 'actif' | 'disparu'
   disparuLe?: string | null
+  sousType?: SousType | null  // structures
+  dependDe?: string | null    // structures : l'entité dont elle dépend
   // Présents seulement avec le droit de voir le détail (gestion, admin)
   dateNaissance?: string | null
   commentaire?: string | null
@@ -151,6 +171,8 @@ export interface LigneListe {
   type: TypeFiche
   statut: 'actif' | 'disparu'
   disparu_le: string | null
+  sous_type: SousType | null
+  depend_de: string | null
   adhesion: string | null
   association: string | null
   categorie: string | null
