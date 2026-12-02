@@ -5,11 +5,11 @@ Interface web de l'outil de gestion du club, pensée d'abord pour le smartphone 
 ## Écrans
 
 - **Connexion** avec un compte de l'appli comptes (`jaxaj-comptes`).
-- **Liste** : toutes les personnes visibles, avec l'état de la cotisation du mois (flèches pour un mois passé, « Payé en <mois> »). Une barre de recherche à pastilles : le texte cherche dans le nom, le prénom et le surnom (sans accents ni majuscules, surligné) ; les pastilles filtrent par type de fiche, sous-type, « descend de » (toute la descendance d'un club ou d'une association dans l'arbre), état, association, niveau ou rôle. Un menu « Trier par ». Les fiches incomplètes portent un anneau de complétude, les fiches « partis ou dissous » sont à part.
+- **Liste** : toutes les personnes visibles, avec l'état de la cotisation du mois (flèches pour un mois passé, « Payé en <mois> »). Une barre de recherche à pastilles : le texte cherche dans le nom, le prénom et le surnom (sans accents ni majuscules, surligné) ; les pastilles filtrent par type de fiche, sous-type, « descend de » (toute la descendance d'un club ou d'une association dans l'arbre), groupe (une alliance), état, association, niveau ou rôle. Un menu « Trier par ». Les fiches incomplètes portent un anneau de complétude, les fiches « partis ou dissous » sont à part.
 - **Fiche** : pour un club ou une association, son sous-type, de qui elle dépend et ce qui dépend d'elle ; pour une personne, sa famille (liens vers un membre) ; coordonnées (si le droit de voir le détail), temps de full patch et anniversaire, adhésions (changer de niveau, clore, corriger les dates et l'exemption), rôles (attribuer, fin de mandat, corriger), cotisations regroupées par année avec le dû, le réglé et le reste, accès du jour, compte de connexion.
 - **Création et modification d'une fiche** : type (personne, artiste ou groupe, club ou association), statut « nous a quittés » / « n'existe plus », avertissement si une fiche porte déjà ce nom ; nouvelle adhésion, avec les catégories de l'association choisie.
 - **Compte de connexion** : « Transformer en compte », « Modifier les droits », « Désactiver ».
-- **Tarifs** et **Doublons** (administration) : saisie des tarifs par catégorie, association et type de fiche ; fusion des fiches en double.
+- **Tarifs**, **Groupes** et **Doublons** (administration) : saisie des tarifs par catégorie, association et type de fiche ; groupes (alliances) de clubs avec leurs membres et leurs dates ; fusion des fiches en double.
 
 ## La barre de recherche
 
