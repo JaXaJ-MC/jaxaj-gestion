@@ -1,0 +1,49 @@
+import { useCallback, useEffect, useState } from 'react'
+import { api } from './client'
+
+export type Statut = 'confirme' | 'a_confirmer' | 'annule'
+export type Niveau = 'full_patch' | 'observateur' | 'suiveur' | 'support' | 'famille' | 'public'
+
+export const NIVEAUX: { code: Niveau, libelle: string }[] = [
+  { code: 'public', libelle: 'Public' },
+  { code: 'famille', libelle: 'Réservé : jusqu\'à la famille' },
+  { code: 'support', libelle: 'Réservé : jusqu\'aux supports' },
+  { code: 'suiveur', libelle: 'Réservé : jusqu\'aux suiveurs' },
+  { code: 'observateur', libelle: 'Réservé : jusqu\'aux observateurs' },
+  { code: 'full_patch', libelle: 'Réservé : full patch seulement' },
+]
+export const STATUTS: { code: Statut, libelle: string }[] = [
+  { code: 'confirme', libelle: 'Confirmé' },
+  { code: 'a_confirmer', libelle: 'À confirmer' },
+  { code: 'annule', libelle: 'Annulé' },
+]
+
+export interface Lieu { id: string, nom: string, commune: string | null, departement: string | null, pays: string, latitude: string | null, longitude: string | null }
+export interface Categorie { code: string, libelle: string }
+export interface ExceptionSerie {
+  id: string, jour: string, type: 'annulee' | 'deplacee' | 'modifiee'
+  nouveauDebut: string | null, nouvelleFin: string | null, titre: string | null, lieu: string | null, statut: Statut | null
+}
+export interface Evenement {
+  id: string, titre: string, description: string | null
+  debut: string | null, fin: string | null, regle: string | null, valideDu: string | null, valideAu: string | null
+  lieu: { id: string, nom: string, commune: string | null } | null
+  categorie: string | null, statut: Statut, ouvertJusqua: Niveau, lienInscription: string | null
+  organisateurs: { entite: string, nom: string, sousType: string | null, principal: boolean }[]
+  exceptions: ExceptionSerie[]
+  source: string | null
+}
+export interface Occurrence { evenement: string, titre: string, debut: string, fin: string, jourSerie: string | null, serie: boolean, statut: Statut }
+
+function useListe<T>(chemin: string) {
+  const [liste, setListe] = useState<T[] | null>(null)
+  const charger = useCallback(() => {
+    api<T[]>('evenements', chemin).then(setListe).catch(() => setListe([]))
+  }, [chemin])
+  useEffect(charger, [charger])
+  return { liste, recharger: charger }
+}
+
+export const useEvenements = () => useListe<Evenement>('/api/evenements')
+export const useLieux = () => useListe<Lieu>('/api/lieux')
+export const useCategories = () => useListe<Categorie>('/api/categories')

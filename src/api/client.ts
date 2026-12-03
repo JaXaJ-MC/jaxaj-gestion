@@ -1,7 +1,7 @@
 // Accès aux API du club. Le JWT d'accès reste en mémoire (jamais dans le stockage du
 // navigateur) ; le jeton de renouvellement est un cookie HttpOnly posé par l'appli comptes.
 
-export type Application = 'comptes' | 'membres'
+export type Application = 'comptes' | 'membres' | 'evenements'
 
 export interface ContenuJeton {
   username: string

@@ -14,6 +14,7 @@ const FormulairePersonne = lazy(() => import('./pages/FormulairePersonne').then(
 const Organisations = lazy(() => import('./pages/Organisations').then((m) => ({ default: m.Organisations })))
 const Groupes = lazy(() => import('./pages/Groupes').then((m) => ({ default: m.Groupes })))
 const Doublons = lazy(() => import('./pages/Doublons').then((m) => ({ default: m.Doublons })))
+const Agenda = lazy(() => import('./pages/Agenda').then((m) => ({ default: m.Agenda })))
 const Tarifs = lazy(() => import('./pages/Tarifs').then((m) => ({ default: m.Tarifs })))
 const FormulaireAdhesion = lazy(() => import('./pages/FormulaireAdhesion').then((m) => ({ default: m.FormulaireAdhesion })))
 
@@ -25,8 +26,8 @@ function Protege() {
   const lieu = useLocation()
   if (!pret) return <Box sx={{ display: 'grid', placeItems: 'center', minHeight: '60vh' }}><CircularProgress /></Box>
   if (!utilisateur) return <Navigate to="/connexion" replace state={{ depuis: lieu.pathname }} />
-  if (!utilisateur.droits.some((d) => d.startsWith('membres:'))) {
-    return <Alert severity="warning" sx={{ m: 3 }}>Votre compte n'a aucun droit sur les membres.</Alert>
+  if (!utilisateur.droits.some((d) => /^(membres|evenements):/.test(d))) {
+    return <Alert severity="warning" sx={{ m: 3 }}>Votre compte n'a aucun droit sur les membres ni sur les événements.</Alert>
   }
   return <Suspense fallback={attente}><Outlet /></Suspense>
 }
@@ -47,6 +48,7 @@ export default function App() {
               <Route path="tarifs" element={<Tarifs />} />
               <Route path="doublons" element={<Doublons />} />
               <Route path="groupes" element={<Groupes />} />
+              <Route path="agenda" element={<Agenda />} />
               <Route path="organisations" element={<Organisations />} />
             </Route>
           </Route>
