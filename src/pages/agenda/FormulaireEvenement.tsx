@@ -17,6 +17,8 @@ import { NIVEAUX, STATUTS, useCategories, useLieux, type Evenement, type Niveau,
 import { useStructures } from '../../api/structures'
 import type { Structure } from '../../api/types'
 import { ChampDate } from '../../composants/ChampDate'
+import { Pastille } from '../../composants/Pastille'
+import { couleursDe } from '../../couleurs'
 import { Exceptions } from './Exceptions'
 
 /** Saisie d'un événement : unique (dates) ou série (règle de récurrence). */
@@ -45,7 +47,7 @@ export function FormulaireEvenement({ evenement, fermer, recharger }: { evenemen
 
   const parId = new Map((structures ?? []).map((s) => [s.id, s]))
   // Un organisateur connu de l'événement mais pas (encore) chargé dans la liste garde son nom.
-  const choisies: Structure[] = orgIds.map((id) => parId.get(id) ?? { id, nom: e?.organisateurs.find((o) => o.entite === id)?.nom ?? '…', origine: 'fiche', sousType: null, dependDe: null, statut: 'actif' })
+  const choisies: Structure[] = orgIds.map((id) => parId.get(id) ?? { id, nom: e?.organisateurs.find((o) => o.entite === id)?.nom ?? '…', origine: 'fiche', sousType: null, dependDe: null, statut: 'actif', couleurs: [], couleurTexte: null })
 
   async function agir(action: () => Promise<unknown>) {
     setErreur(null)
@@ -81,6 +83,7 @@ export function FormulaireEvenement({ evenement, fermer, recharger }: { evenemen
             <Autocomplete multiple options={(structures ?? []).filter((s) => s.statut === 'actif')} value={choisies}
               onChange={(_, v) => setOrgIds(v.map((s) => s.id))} getOptionLabel={(s) => s.nom} isOptionEqualToValue={(a, b) => a.id === b.id}
               groupBy={(s) => (s.origine === 'organisation' ? 'JaXaJ' : 'Clubs et associations')} noOptionsText="Aucune structure"
+              renderOption={(p, s) => <li {...p} key={s.id}><Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}><Pastille couleurs={couleursDe(s.id, structures ?? []).couleurs} /><span>{s.nom}</span></Stack></li>}
               renderInput={(p) => <TextField {...p} label="Organisateurs" required={!orgIds.length} helperText="Le premier choisi est l'organisateur principal." />} />
 
             <ToggleButtonGroup exclusive size="small" value={serie ? 'serie' : 'unique'} onChange={(_, v) => v && setSerie(v === 'serie')}>

@@ -36,6 +36,8 @@ export interface Structure {
   sousType: string | null   // fiche : SousType ; organisation : son genre
   dependDe: string | null   // identifiant de l'entité dont elle dépend
   statut: 'actif' | 'disparu'
+  couleurs: string[]        // les siennes : la principale, puis des bandes (vide : elle prend celles dont elle dépend)
+  couleurTexte: string | null
 }
 
 /** Un lien famille vu d'une fiche ; `nom` est vide si la personne est hors du périmètre de l'utilisateur. */

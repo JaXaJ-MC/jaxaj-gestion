@@ -1,4 +1,5 @@
 import EditOutlined from '@mui/icons-material/EditOutlined'
+import Palette from '@mui/icons-material/Palette'
 import Alert from '@mui/material/Alert'
 import Autocomplete from '@mui/material/Autocomplete'
 import Box from '@mui/material/Box'
@@ -19,7 +20,10 @@ import { aLeDroit, api, ErreurApi } from '../api/client'
 import { useStructures } from '../api/structures'
 import type { Structure } from '../api/types'
 import { ascendants, descendants, parents } from '../arbre'
+import { DialogueCouleurs } from '../composants/DialogueCouleurs'
+import { Pastille } from '../composants/Pastille'
 import { LigneHistorique, Section } from '../composants/Section'
+import { couleursDe } from '../couleurs'
 
 /**
  * Les organisations de l'annuaire (la mère, les chapitres, Productions) et de qui chacune dépend :
@@ -31,6 +35,7 @@ export function Organisations() {
   const [edition, setEdition] = useState<Structure | null>(null)
   const [choix, setChoix] = useState<Structure | null>(null)
   const [erreur, setErreur] = useState<string | null>(null)
+  const [coloration, setColoration] = useState<Structure | null>(null)
 
   if (!aLeDroit('membres', 'admin')) return <Alert severity="warning">Les organisations sont réservées à l'administration.</Alert>
   if (!structures) return <Box sx={{ display: 'grid', placeItems: 'center', py: 6 }}><CircularProgress /></Box>
@@ -67,6 +72,7 @@ export function Organisations() {
           const au_dessus = chaine(o.id)
           return (
             <LigneHistorique key={o.id} enCours={false}>
+              <Pastille couleurs={couleursDe(o.id, structures).couleurs} />
               <Typography sx={{ fontWeight: 600, minWidth: 150 }}>{o.nom}</Typography>
               <Typography variant="body2" color="text.secondary" component="span">
                 {au_dessus.length
@@ -76,7 +82,10 @@ export function Organisations() {
                   ))}</>
                   : 'sommet : ne dépend de personne'}
               </Typography>
-              <IconButton size="small" aria-label={`Modifier de qui dépend ${o.nom}`} sx={{ ml: 'auto !important' }}
+              <IconButton size="small" aria-label={`Couleurs de ${o.nom}`} sx={{ ml: 'auto !important' }} onClick={() => setColoration(o)}>
+                <Palette fontSize="small" />
+              </IconButton>
+              <IconButton size="small" aria-label={`Modifier de qui dépend ${o.nom}`}
                 onClick={() => { setEdition(o); setChoix(o.dependDe ? parNom.get(o.dependDe) ?? null : null); setErreur(null) }}>
                 <EditOutlined fontSize="small" />
               </IconButton>
@@ -84,6 +93,9 @@ export function Organisations() {
           )
         })}
       </Section>
+
+      {coloration && <DialogueCouleurs id={coloration.id} nom={coloration.nom} couleurs={coloration.couleurs} texte={coloration.couleurTexte}
+        heritees={couleursDe(coloration.id, structures).couleurs} fermer={() => setColoration(null)} apres={recharger} />}
 
       <Dialog open={!!edition} onClose={() => setEdition(null)} fullWidth maxWidth="xs">
         <form onSubmit={enregistrer}>

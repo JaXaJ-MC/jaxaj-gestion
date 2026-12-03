@@ -39,7 +39,7 @@ export function Fiche() {
   const [cotisations, setCotisations] = useState<CotisationEtat[]>([])
   const [acces, setAcces] = useState<Acces | null>(null)
   const [completude, setCompletude] = useState<Completude | null>(null)
-  const { structures } = useStructures()
+  const { structures, recharger: rechargerStructures } = useStructures()
   const { groupes } = useGroupes()
   const [roles, setRoles] = useState<Role[]>([])
   const [version, setVersion] = useState(0)  // recharge le bloc des rôles
@@ -123,7 +123,7 @@ export function Fiche() {
         </Alert>
       )}
 
-      {personne.type === 'structure' && structures && <BlocStructure id={personne.id} sousType={personne.sousType} structures={structures} groupes={groupes ?? []} />}
+      {personne.type === 'structure' && structures && <BlocStructure id={personne.id} sousType={personne.sousType} structures={structures} groupes={groupes ?? []} recharger={rechargerStructures} />}
 
       {personne.type === 'personne' && personne.detail && <BlocFamille personne={personne.id} />}
       {(personne.type !== 'personne' || personne.detail) && <BlocAppartenances id={personne.id} type={personne.type} />}
