@@ -129,6 +129,7 @@ function FormulaireCalendrier({ calendrier, fermer, recharger, categories }: {
         <DialogContent>
           <Stack spacing={2.2} sx={{ pt: 1 }}>
             <TextField label="Titre" value={titre} required autoFocus slotProps={{ htmlInput: { maxLength: 150 } }}
+              helperText={`Le titre de l'image, l'année ajoutée : « ${titre || 'Calendrier JaXaJ MC Béarn'} ${annee} »`}
               onChange={(x) => { setTitre(x.target.value); if (!slugModifie) setSlug(slugDe(x.target.value)) }} />
             <TextField label="Adresse (identifiant)" value={slug} required onChange={(x) => { setSlug(x.target.value); setSlugModifie(true) }}
               helperText={c ? 'Attention : la changer casse les adresses déjà diffusées.' : 'Lettres minuscules, chiffres et tirets.'} />
