@@ -18,7 +18,7 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import { useEffect, useState, type FormEvent } from 'react'
 import { api, ErreurApi } from '../../api/client'
-import { useCalendriers, useCategories, type Calendrier, type Occurrence } from '../../api/evenements'
+import { NIVEAUX_CALENDRIER, useCalendriers, useCategories, type Calendrier, type Niveau, type Occurrence } from '../../api/evenements'
 import { useGroupes } from '../../api/groupes'
 import { useStructures } from '../../api/structures'
 import { SOUS_TYPES, dateFr, type SousType } from '../../api/types'
@@ -35,8 +35,9 @@ const resume = (c: Calendrier, nom: (id: string) => string, groupes: Map<string,
     d.groupes?.length ? `groupe ${d.groupes.map((g) => groupes.get(g) ?? '…').join(', ')}` : null,
     d.sousTypes?.length ? d.sousTypes.map((t) => SOUS_TYPES[t as SousType] ?? t).join(', ') : null,
     d.categories?.length ? `catégories ${d.categories.join(', ')}` : null,
+    d.niveau ? `niveau ${NIVEAUX_CALENDRIER.find((n) => n.code === d.niveau)?.libelle.split(' :')[0].toLowerCase()}` : null,
   ].filter(Boolean)
-  return morceaux.length ? morceaux.join(' · ') : 'tous les événements publics'
+  return morceaux.length ? morceaux.join(' · ') : 'tous les événements publics'  // sans niveau : public
 }
 
 /** Les calendriers : des filtres enregistrés sur les événements publics, chacun avec son adresse. */
@@ -86,6 +87,7 @@ function FormulaireCalendrier({ calendrier, fermer, recharger, categories }: {
   const [groupesChoisis, setGroupesChoisis] = useState(c?.definition.groupes ?? [])
   const [sousTypes, setSousTypes] = useState(c?.definition.sousTypes ?? [])
   const [cats, setCats] = useState(c?.definition.categories ?? [])
+  const [niveau, setNiveau] = useState<Niveau>(c?.definition.niveau ?? 'public')
   const [erreur, setErreur] = useState<string | null>(null)
   const [confirmer, setConfirmer] = useState(false)
   const [apercu, setApercu] = useState<Occurrence[] | null>(null)
@@ -113,10 +115,11 @@ function FormulaireCalendrier({ calendrier, fermer, recharger, categories }: {
     const corps = { titre, slug, acces, definition: {
       ...(orgs.length ? { organisateurs: orgs } : {}), ...(groupesChoisis.length ? { groupes: groupesChoisis } : {}),
       ...(sousTypes.length ? { sousTypes } : {}), ...(cats.length ? { categories: cats } : {}),
+      ...(acces === 'lien' && niveau !== 'public' ? { niveau } : {}),
     } }
     agir(() => c ? api('evenements', `/api/calendriers/${c.id}`, { methode: 'PATCH', corps }) : api('evenements', '/api/calendriers', { methode: 'POST', corps }))
   }
-  const adresse = c && c.acces === 'public' ? `${location.origin}/calendrier/${annee}/${c.slug}/calendrier.png` : null
+  const adresse = c ? `${location.origin}/calendrier/${annee}/${c.slug}/calendrier.png${c.acces === 'lien' && c.jeton ? `?jeton=${c.jeton}` : ''}` : null
   const titres = apercu ? [...new Set(apercu.filter((o) => o.statut !== 'annule').map((o) => o.titre))] : []
 
   return (
@@ -129,7 +132,7 @@ function FormulaireCalendrier({ calendrier, fermer, recharger, categories }: {
               onChange={(x) => { setTitre(x.target.value); if (!slugModifie) setSlug(slugDe(x.target.value)) }} />
             <TextField label="Adresse (identifiant)" value={slug} required onChange={(x) => { setSlug(x.target.value); setSlugModifie(true) }}
               helperText={c ? 'Attention : la changer casse les adresses déjà diffusées.' : 'Lettres minuscules, chiffres et tirets.'} />
-            <TextField select label="Accès" value={acces} onChange={(x) => setAcces(x.target.value as 'public' | 'lien')}
+            <TextField select label="Accès" value={acces} onChange={(x) => { setAcces(x.target.value as 'public' | 'lien'); if (x.target.value === 'public') setNiveau('public') }}
               helperText={acces === 'lien' ? 'Adresse secrète : sans le secret, le calendrier n\'existe pas, et il n\'est pas listé.' : 'Adresse ouverte, listée avec les autres calendriers publics.'}>
               <MenuItem value="public">Public</MenuItem>
               <MenuItem value="lien">Par lien secret</MenuItem>
@@ -147,9 +150,15 @@ function FormulaireCalendrier({ calendrier, fermer, recharger, categories }: {
                   {titres.length ? ` : ${titres.join(', ')}` : ''}. {apercu[0] && `Premier : ${dateFr(apercu[0].debut)}.`}
                   {' '}(Reflète le calendrier enregistré.)
                 </Typography>}
-                {adresse && <Link href={adresse} target="_blank" rel="noopener" variant="body2">Voir l'image du calendrier</Link>}
+                {adresse && <Link href={adresse} target="_blank" rel="noopener" variant="body2">Voir l'image du calendrier{c?.acces === 'lien' ? ' (adresse secrète)' : ''}</Link>}
               </Stack>
             )}
+            <TextField select label="Niveau des événements montrés" value={niveau} onChange={(x) => setNiveau(x.target.value as Niveau)}
+              helperText={acces === 'public'
+                ? 'Une adresse ouverte ne montre que les événements publics. Pour montrer aussi des événements réservés, choisissez « Par lien secret ».'
+                : 'Un calendrier « Support » montre les événements réservés aux supports, à la famille, et les publics ; « Full patch » montre tout.'}>
+              {NIVEAUX_CALENDRIER.map((n) => <MenuItem key={n.code} value={n.code} disabled={acces === 'public' && n.code !== 'public'}>{n.libelle}</MenuItem>)}
+            </TextField>
             <Typography variant="subtitle2" sx={{ pt: 0.5 }}>Ce que le calendrier montre (vide = tout)</Typography>
             <Autocomplete multiple options={(structures ?? []).filter((s) => s.statut === 'actif')} value={orgs.map((o) => parId.get(o.id)).filter((s) => !!s)}
               onChange={(_, v) => setOrgs(v.map((s) => ({ id: s.id, descendants: orgs.find((o) => o.id === s.id)?.descendants ?? false })))}

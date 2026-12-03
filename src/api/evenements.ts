@@ -12,6 +12,15 @@ export const NIVEAUX: { code: Niveau, libelle: string }[] = [
   { code: 'observateur', libelle: 'Réservé : jusqu\'aux observateurs' },
   { code: 'full_patch', libelle: 'Réservé : full patch seulement' },
 ]
+/** Niveaux d'un calendrier, du plus large au plus réservé : celui d'une personne qui voit tout ce qui lui est ouvert. */
+export const NIVEAUX_CALENDRIER: { code: Niveau, libelle: string }[] = [
+  { code: 'public', libelle: 'Public : les événements publics seulement' },
+  { code: 'famille', libelle: 'Famille' },
+  { code: 'support', libelle: 'Support' },
+  { code: 'suiveur', libelle: 'Suiveur' },
+  { code: 'observateur', libelle: 'Observateur' },
+  { code: 'full_patch', libelle: 'Full patch : tous les événements' },
+]
 export const STATUTS: { code: Statut, libelle: string }[] = [
   { code: 'confirme', libelle: 'Confirmé' },
   { code: 'a_confirmer', libelle: 'À confirmer' },
@@ -50,6 +59,7 @@ export interface DefinitionCalendrier {
   groupes?: string[]
   sousTypes?: string[]
   categories?: string[]
+  niveau?: Niveau   // niveau de la personne servie ; absent = public seulement
 }
 export interface Calendrier { id: string, slug: string, titre: string, acces: 'public' | 'lien', jeton: string | null, definition: DefinitionCalendrier }
 
