@@ -26,10 +26,12 @@ export function DialogueCouleurs({ id, nom, couleurs, texte, heritees, fermer, a
   id: string, nom: string, couleurs: string[], texte: string | null, heritees: string[], fermer: () => void, apres: () => void
 }) {
   const [liste, setListe] = useState<string[]>(couleurs)
-  const [choixTexte, setChoixTexte] = useState<'auto' | 'noir' | 'blanc'>(texte === '#000000' ? 'noir' : texte === '#FFFFFF' ? 'blanc' : 'auto')
+  const [choixTexte, setChoixTexte] = useState<'auto' | 'noir' | 'blanc' | 'perso'>(
+    !texte ? 'auto' : texte === '#000000' ? 'noir' : texte === '#FFFFFF' ? 'blanc' : 'perso')
+  const [texteHex, setTexteHex] = useState(texte ?? '#FF0000')
   const [erreur, setErreur] = useState<string | null>(null)
   const majuscules = (c: string) => c.toUpperCase()
-  const texteChoisi = choixTexte === 'noir' ? '#000000' : choixTexte === 'blanc' ? '#FFFFFF' : null
+  const texteChoisi = choixTexte === 'noir' ? '#000000' : choixTexte === 'blanc' ? '#FFFFFF' : choixTexte === 'perso' ? texteHex.toUpperCase() : null
 
   async function enregistrer(e: FormEvent) {
     e.preventDefault()
@@ -74,7 +76,14 @@ export function DialogueCouleurs({ id, nom, couleurs, texte, heritees, fermer, a
                     <ToggleButton value="auto">Automatique</ToggleButton>
                     <ToggleButton value="noir">Noir</ToggleButton>
                     <ToggleButton value="blanc">Blanc</ToggleButton>
+                    <ToggleButton value="perso">Personnalisée</ToggleButton>
                   </ToggleButtonGroup>
+                  {choixTexte === 'perso' && (
+                    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                      <input type="color" value={texteHex} aria-label="Couleur du texte" onChange={(e) => setTexteHex(e.target.value)} style={{ width: 56, height: 36, border: 'none', background: 'none' }} />
+                      <Typography variant="body2" color="text.secondary">{texteHex.toUpperCase()}</Typography>
+                    </Stack>
+                  )}
                 </Stack>
                 <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                   <Typography variant="body2" color="text.secondary">Aperçu</Typography>
