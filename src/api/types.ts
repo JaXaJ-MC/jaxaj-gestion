@@ -66,7 +66,7 @@ export interface Organisation {
   nom: string
   sigle: string | null
   genre: string
-  parent: string | null
+  dependDe: string | null  // l'entité dont elle dépend (la mère d'un chapitre, un club…)
   volet?: 'club' | 'evenementiel' | null  // associations JaXaJ
 }
 

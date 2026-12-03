@@ -9,7 +9,7 @@ Interface web de l'outil de gestion du club, pensée d'abord pour le smartphone 
 - **Fiche** : pour un club ou une association, son sous-type, de qui elle dépend et ce qui dépend d'elle ; pour une personne, sa famille (liens vers un membre) ; coordonnées (si le droit de voir le détail), temps de full patch et anniversaire, adhésions (changer de niveau, clore, corriger les dates et l'exemption), rôles (attribuer, fin de mandat, corriger), cotisations regroupées par année avec le dû, le réglé et le reste, accès du jour, compte de connexion.
 - **Création et modification d'une fiche** : type (personne, artiste ou groupe, club ou association), statut « nous a quittés » / « n'existe plus », avertissement si une fiche porte déjà ce nom ; nouvelle adhésion, avec les catégories de l'association choisie.
 - **Compte de connexion** : « Transformer en compte », « Modifier les droits », « Désactiver ».
-- **Tarifs**, **Groupes** et **Doublons** (administration) : saisie des tarifs par catégorie, association et type de fiche ; groupes (alliances) de clubs avec leurs membres et leurs dates ; fusion des fiches en double.
+- **Organisations**, **Tarifs**, **Groupes** et **Doublons** (administration) : de qui dépendent la mère, les chapitres et Productions (elles n'ont pas de fiche) ;  saisie des tarifs par catégorie, association et type de fiche ; groupes (alliances) de clubs avec leurs membres et leurs dates ; fusion des fiches en double.
 
 ## La barre de recherche
 
