@@ -228,3 +228,8 @@ export const aujourdhuiIso = () => {
 /** Une période (début, fin inclus, fin vide = en cours) couvre-t-elle cette date ? */
 export const enCoursLe = (debut: string, fin: string | null, jour: string) =>
   debut.slice(0, 10) <= jour && (!fin || fin.slice(0, 10) >= jour)
+
+/** Lien « membre de » : une personne fait partie d'un groupe (artiste) ou d'une structure. */
+export interface LienMembreDe { id: string, collectif: string, nom: string, type: 'artiste' | 'structure', role: string | null, debut: string | null, fin: string | null }
+export interface MembreDuCollectif { id: string, personne: string, nom: string, role: string | null, debut: string | null, fin: string | null }
+export interface Appartenances { membreDe: LienMembreDe[], membres: MembreDuCollectif[] }

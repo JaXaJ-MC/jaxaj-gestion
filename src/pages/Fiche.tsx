@@ -20,6 +20,7 @@ import { CorrigerPeriode } from '../composants/CorrigerPeriode'
 import { BlocCompte } from '../composants/BlocCompte'
 import { BlocCotisations } from '../composants/BlocCotisations'
 import { CalculCotisations } from '../composants/CalculCotisations'
+import { BlocAppartenances } from '../composants/BlocAppartenances'
 import { BlocFamille } from '../composants/BlocFamille'
 import { BlocRoles } from '../composants/BlocRoles'
 import { BlocStructure } from '../composants/BlocStructure'
@@ -125,6 +126,7 @@ export function Fiche() {
       {personne.type === 'structure' && structures && <BlocStructure id={personne.id} sousType={personne.sousType} structures={structures} groupes={groupes ?? []} />}
 
       {personne.type === 'personne' && personne.detail && <BlocFamille personne={personne.id} />}
+      {(personne.type !== 'personne' || personne.detail) && <BlocAppartenances id={personne.id} type={personne.type} />}
 
       {fp && (
         <Section titre="Full patch">
