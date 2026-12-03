@@ -22,6 +22,7 @@ import { dateFr, type Groupe, type MembreGroupe, type Structure } from '../api/t
 import { ChampDate } from '../composants/ChampDate'
 import { CorrigerPeriode } from '../composants/CorrigerPeriode'
 import { LigneHistorique, Section } from '../composants/Section'
+import { useTitre } from '../titre'
 
 const aujourdhui = () => new Date().toISOString().slice(0, 10)
 const enCours = (m: MembreGroupe, jour: string) => (!m.debut || m.debut.slice(0, 10) <= jour) && (!m.fin || m.fin.slice(0, 10) >= jour)
@@ -33,6 +34,7 @@ const periode = (m: MembreGroupe) => (m.debut && m.fin ? `du ${dateFr(m.debut)} 
  * filtre, par exemple pour le calendrier des clubs Jokers. Administration seulement.
  */
 export function Groupes() {
+  useTitre('Groupes')
   const { groupes, recharger } = useGroupes()
   const { structures } = useStructures()
   const [ajout, setAjout] = useState<Groupe | null>(null)

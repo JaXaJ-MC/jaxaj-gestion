@@ -20,6 +20,7 @@ import { aujourdhuiIso, dateFr, enCoursLe, euros, idDe, PERIODICITES, TYPES_FICH
 import { ChampDate } from '../composants/ChampDate'
 import { EtiquetteAssociation } from '../composants/Etiquette'
 import { LigneHistorique, Section } from '../composants/Section'
+import { useTitre } from '../titre'
 
 type Saisie = { categorie: string, association: string, typeFiche: string, periodicite: Tarif['periodicite'], montant: string, debut: string, fin: string, decision: string }
 const VIDE: Saisie = { categorie: '', association: '', typeFiche: '', periodicite: 'mensuelle', montant: '', debut: '', fin: '', decision: '' }
@@ -29,6 +30,7 @@ const VIDE: Saisie = { categorie: '', association: '', typeFiche: '', periodicit
  * servent au calcul des cotisations et à « Payé ce mois-ci ». Réservé à l'administration.
  */
 export function Tarifs() {
+  useTitre('Tarifs')
   const ref = useReference()
   const [tarifs, setTarifs] = useState<Tarif[] | null>(null)
   const [edition, setEdition] = useState<Tarif | 'nouveau' | null>(null)

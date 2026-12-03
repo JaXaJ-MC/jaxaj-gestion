@@ -13,6 +13,7 @@ import { aLeDroit, api, ErreurApi, peut } from '../api/client'
 import { useReference } from '../api/reference'
 import { aujourdhuiIso, nomComplet, type Personne } from '../api/types'
 import { ChampDate } from '../composants/ChampDate'
+import { useTitre } from '../titre'
 
 /**
  * Nouvelle adhésion pour une personne. Les catégories proposées sont celles de l'association
@@ -23,6 +24,7 @@ export function FormulaireAdhesion() {
   const naviguer = useNavigate()
   const ref = useReference()
   const [personne, setPersonne] = useState<Personne | null>(null)
+  useTitre(personne ? `Adhésion · ${nomComplet(personne)}` : 'Adhésion')
   const accueilSeul = !peut('inscription')
   const [association, setAssociation] = useState('')
   const [categorie, setCategorie] = useState(accueilSeul ? 'public' : '')

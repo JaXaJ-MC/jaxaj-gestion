@@ -30,11 +30,13 @@ import { Definitions } from '../composants/Definitions'
 import { EtiquetteAssociation } from '../composants/Etiquette'
 import { LigneHistorique, Section } from '../composants/Section'
 import { dureeFr, fullPatch } from '../fullPatch'
+import { useTitre } from '../titre'
 
 export function Fiche() {
   const { id } = useParams()
   const ref = useReference()
   const [personne, setPersonne] = useState<Personne | null>(null)
+  useTitre(personne ? nomComplet(personne) : 'Fiche')
   const [adhesions, setAdhesions] = useState<Adhesion[]>([])
   const [cotisations, setCotisations] = useState<CotisationEtat[]>([])
   const [acces, setAcces] = useState<Acces | null>(null)

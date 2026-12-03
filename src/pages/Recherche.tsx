@@ -39,6 +39,7 @@ import { Surligne } from '../composants/Surligne'
 import { anniversaireFullPatch, depuisAdresse, ETATS, filtrer, TYPES, versAdresse, type Jeton } from '../filtres'
 import { correspond, termes } from '../texte'
 import { trier, TRIS, type Tri } from '../tri'
+import { useTitre } from '../titre'
 
 const MOYENS = [
   { code: 'especes', libelle: 'Espèces' },
@@ -55,6 +56,7 @@ const aPayer = (l: LigneListe) => l.mois.statut === 'a_payer' || l.mois.statut =
  * association, niveau ou rôle (voir filtres.ts). « Payé ce mois-ci » encaisse le mois.
  */
 export function Recherche() {
+  useTitre('Membres')
   const ref = useReference()
   const { structures } = useStructures()
   const { groupes } = useGroupes()

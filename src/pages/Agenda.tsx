@@ -8,6 +8,7 @@ import { aLeDroit } from '../api/client'
 import { Evenements } from './agenda/Evenements'
 import { Calendriers } from './agenda/Calendriers'
 import { Lieux } from './agenda/Lieux'
+import { useTitre } from '../titre'
 
 const ONGLETS = [
   { cle: 'evenements', libelle: 'Événements' },
@@ -19,6 +20,7 @@ const ONGLETS = [
 export function Agenda() {
   const [params, setParams] = useSearchParams()
   const onglet = ONGLETS.some((o) => o.cle === params.get('onglet')) ? params.get('onglet')! : 'evenements'
+  useTitre(onglet === 'evenements' ? 'Événements' : `${ONGLETS.find((o) => o.cle === onglet)?.libelle} · Événements`)
   if (!aLeDroit('evenements', 'admin')) return <Alert severity="warning">Les événements sont réservés à l'administration.</Alert>
   return (
     <Stack spacing={2}>

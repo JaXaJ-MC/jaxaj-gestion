@@ -24,6 +24,7 @@ import { DialogueCouleurs } from '../composants/DialogueCouleurs'
 import { Pastille } from '../composants/Pastille'
 import { LigneHistorique, Section } from '../composants/Section'
 import { couleursDe } from '../couleurs'
+import { useTitre } from '../titre'
 
 /**
  * Les organisations de l'annuaire (la mère, les chapitres, Productions) et de qui chacune dépend :
@@ -31,6 +32,7 @@ import { couleursDe } from '../couleurs'
  * à l'arbre. Administration seulement.
  */
 export function Organisations() {
+  useTitre('Organisations')
   const { structures, recharger } = useStructures()
   const [edition, setEdition] = useState<Structure | null>(null)
   const [choix, setChoix] = useState<Structure | null>(null)

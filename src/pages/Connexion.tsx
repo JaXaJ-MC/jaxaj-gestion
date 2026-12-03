@@ -13,8 +13,10 @@ import { connexion } from '../api/client'
 import { useSession } from '../api/session'
 import { CHARTE } from '../theme'
 import { Logo } from '../composants/Embleme'
+import { useTitre } from '../titre'
 
 export function Connexion() {
+  useTitre('Connexion')
   const { utilisateur } = useSession()
   const naviguer = useNavigate()
   const [email, setEmail] = useState('')

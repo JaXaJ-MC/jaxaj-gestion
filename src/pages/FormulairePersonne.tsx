@@ -19,6 +19,7 @@ import { aujourdhuiIso, libelleDisparu, SOUS_TYPES, TYPES_FICHE, type Personne, 
 import { useStructures } from '../api/structures'
 import { descendants, parents } from '../arbre'
 import { ChampDate } from '../composants/ChampDate'
+import { useTitre } from '../titre'
 
 interface Champs {
   type: TypeFiche, sousType: string, dependDe: string, statut: 'actif' | 'disparu', disparuLe: string, nom: string, prenom: string, surnom: string, dateNaissance: string, telephone: string, email: string,
@@ -33,6 +34,7 @@ const grille = { display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(
 /** Création (/personnes/nouvelle) ou modification (/personnes/:id/modifier) d'une fiche. */
 export function FormulairePersonne() {
   const { id } = useParams()
+  useTitre(id ? 'Modifier la fiche' : 'Nouvelle fiche')
   const [params] = useSearchParams()
   const naviguer = useNavigate()
   const [champs, setChamps] = useState<Champs>({ ...vide, nom: params.get('nom') ?? '' })

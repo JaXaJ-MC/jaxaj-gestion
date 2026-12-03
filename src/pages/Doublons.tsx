@@ -16,6 +16,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link as LienRouteur } from 'react-router'
 import { aLeDroit, api, ErreurApi } from '../api/client'
 import { dateFr, libelleDisparu, telephoneFr, TYPES_FICHE, type Compte, type TypeFiche } from '../api/types'
+import { useTitre } from '../titre'
 
 interface Fiche {
   id: string, nom: string, prenom: string | null, surnom: string | null, type: TypeFiche, statut: 'actif' | 'disparu'
@@ -32,6 +33,7 @@ const nom = (f: Fiche) => [f.prenom, f.nom].filter(Boolean).join(' ') + (f.surno
  * autres, ou déclarer que ce ne sont pas des doublons.
  */
 export function Doublons() {
+  useTitre('Doublons')
   const [groupes, setGroupes] = useState<Groupe[] | null>(null)
   const [garder, setGarder] = useState<{ groupe: Groupe, fiche: Fiche } | null>(null)
   const [erreur, setErreur] = useState<string | null>(null)
