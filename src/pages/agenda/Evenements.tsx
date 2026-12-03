@@ -7,7 +7,7 @@ import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import { useMemo, useState } from 'react'
-import { NIVEAUX, STATUTS, useEvenements, type Evenement } from '../../api/evenements'
+import { NIVEAUX, STATUTS, useEvenements, type Evenement, type Niveau } from '../../api/evenements'
 import { dateFr } from '../../api/types'
 import { Section } from '../../composants/Section'
 import { FormulaireEvenement } from './FormulaireEvenement'
@@ -19,8 +19,16 @@ const quand = (e: Evenement) => e.regle
 export function Evenements() {
   const { liste, recharger } = useEvenements()
   const [q, setQ] = useState('')
+  const [niveau, setNiveau] = useState<Niveau | 'reserves' | null>(null)
   const [edition, setEdition] = useState<Evenement | 'nouveau' | null>(null)
-  const filtres = useMemo(() => (liste ?? []).filter((e) => !q || e.titre.toLowerCase().includes(q.toLowerCase())), [liste, q])
+  const parTitre = useMemo(() => (liste ?? []).filter((e) => !q || e.titre.toLowerCase().includes(q.toLowerCase())), [liste, q])
+  const filtres = parTitre.filter((e) => niveau === null || (niveau === 'reserves' ? e.ouvertJusqua !== 'public' : e.ouvertJusqua === niveau))
+  const compte = (n: Niveau | 'reserves' | null) => parTitre.filter((e) => n === null || (n === 'reserves' ? e.ouvertJusqua !== 'public' : e.ouvertJusqua === n)).length
+  // Les pastilles : tous, public, tous les réservés, puis chaque niveau de réservation qui a des événements.
+  const pastilles: { cle: Niveau | 'reserves' | null, libelle: string }[] = [
+    { cle: null, libelle: 'Tous' }, { cle: 'public', libelle: 'Public' }, { cle: 'reserves', libelle: 'Réservés' },
+    ...NIVEAUX.filter((n) => n.code !== 'public' && (compte(n.code) > 0 || niveau === n.code)).map((n) => ({ cle: n.code, libelle: n.libelle.replace('Réservé : ', '') })),
+  ]
   // L'événement ouvert est relu depuis la liste rechargée : les exceptions ajoutées s'y voient aussitôt.
   const courant = edition && edition !== 'nouveau' ? liste?.find((e) => e.id === edition.id) ?? edition : edition
 
@@ -28,6 +36,14 @@ export function Evenements() {
     <Section titre={`Événements${liste ? ` (${liste.length})` : ''}`}
       action={<Button size="small" startIcon={<Add />} onClick={() => setEdition('nouveau')}>Nouvel événement</Button>}>
       <TextField size="small" fullWidth placeholder="Chercher un titre" value={q} onChange={(e) => setQ(e.target.value)} sx={{ mb: 1 }} />
+      {liste && (
+        <Stack direction="row" sx={{ gap: 0.7, flexWrap: 'wrap', mb: 1 }}>
+          {pastilles.map((p) => (
+            <Chip key={p.cle ?? 'tous'} size="small" label={`${p.libelle} (${compte(p.cle)})`} color={niveau === p.cle ? 'primary' : 'default'}
+              variant={niveau === p.cle ? 'filled' : 'outlined'} onClick={() => setNiveau(p.cle)} />
+          ))}
+        </Stack>
+      )}
       {!liste && <Box sx={{ display: 'grid', placeItems: 'center', py: 4 }}><CircularProgress /></Box>}
       {liste && filtres.length === 0 && <Typography color="text.secondary">Aucun événement.</Typography>}
       {filtres.map((e) => (
