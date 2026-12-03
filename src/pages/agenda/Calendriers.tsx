@@ -35,6 +35,7 @@ const resume = (c: Calendrier, nom: (id: string) => string, groupes: Map<string,
     d.groupes?.length ? `groupe ${d.groupes.map((g) => groupes.get(g) ?? '…').join(', ')}` : null,
     d.sousTypes?.length ? d.sousTypes.map((t) => SOUS_TYPES[t as SousType] ?? t).join(', ') : null,
     d.categories?.length ? `catégories ${d.categories.join(', ')}` : null,
+    d.sansMensuels ? 'sans les rendez-vous mensuels' : null,
     d.niveau ? `niveau ${NIVEAUX_CALENDRIER.find((n) => n.code === d.niveau)?.libelle.split(' :')[0].toLowerCase()}` : null,
   ].filter(Boolean)
   return morceaux.length ? morceaux.join(' · ') : 'tous les événements publics'  // sans niveau : public
@@ -88,6 +89,7 @@ function FormulaireCalendrier({ calendrier, fermer, recharger, categories }: {
   const [sousTypes, setSousTypes] = useState(c?.definition.sousTypes ?? [])
   const [cats, setCats] = useState(c?.definition.categories ?? [])
   const [niveau, setNiveau] = useState<Niveau>(c?.definition.niveau ?? 'public')
+  const [sansMensuels, setSansMensuels] = useState(!!c?.definition.sansMensuels)
   const [erreur, setErreur] = useState<string | null>(null)
   const [confirmer, setConfirmer] = useState(false)
   const [apercu, setApercu] = useState<Occurrence[] | null>(null)
@@ -115,7 +117,7 @@ function FormulaireCalendrier({ calendrier, fermer, recharger, categories }: {
     const corps = { titre, slug, acces, definition: {
       ...(orgs.length ? { organisateurs: orgs } : {}), ...(groupesChoisis.length ? { groupes: groupesChoisis } : {}),
       ...(sousTypes.length ? { sousTypes } : {}), ...(cats.length ? { categories: cats } : {}),
-      ...(acces === 'lien' && niveau !== 'public' ? { niveau } : {}),
+      ...(acces === 'lien' && niveau !== 'public' ? { niveau } : {}), ...(sansMensuels ? { sansMensuels: true } : {}),
     } }
     agir(() => c ? api('evenements', `/api/calendriers/${c.id}`, { methode: 'PATCH', corps }) : api('evenements', '/api/calendriers', { methode: 'POST', corps }))
   }
@@ -179,6 +181,8 @@ function FormulaireCalendrier({ calendrier, fermer, recharger, categories }: {
               renderInput={(p) => <TextField {...p} label="Organisateur membre du groupe (alliance)" />} />
             <Autocomplete multiple options={Object.keys(SOUS_TYPES) as SousType[]} value={sousTypes as SousType[]} onChange={(_, v) => setSousTypes(v)}
               getOptionLabel={(t) => SOUS_TYPES[t]} renderInput={(p) => <TextField {...p} label="Type d'organisateur" />} />
+            <FormControlLabel label="Sans les rendez-vous mensuels (ouvertures mensuelles…)"
+              control={<Checkbox checked={sansMensuels} onChange={(x) => setSansMensuels(x.target.checked)} />} />
             <Autocomplete multiple options={categories} value={cats} onChange={(_, v) => setCats(v)} renderInput={(p) => <TextField {...p} label="Catégories" />} />
 
             {confirmer && c && (

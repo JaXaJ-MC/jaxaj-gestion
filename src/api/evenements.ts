@@ -60,6 +60,7 @@ export interface DefinitionCalendrier {
   sousTypes?: string[]
   categories?: string[]
   niveau?: Niveau   // niveau de la personne servie ; absent = public seulement
+  sansMensuels?: boolean   // écarte les séries à rythme mensuel (les ouvertures mensuelles)
 }
 export interface Calendrier { id: string, slug: string, titre: string, acces: 'public' | 'lien', jeton: string | null, definition: DefinitionCalendrier }
 
