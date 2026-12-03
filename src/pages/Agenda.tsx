@@ -6,10 +6,12 @@ import Typography from '@mui/material/Typography'
 import { useSearchParams } from 'react-router'
 import { aLeDroit } from '../api/client'
 import { Evenements } from './agenda/Evenements'
+import { Calendriers } from './agenda/Calendriers'
 import { Lieux } from './agenda/Lieux'
 
 const ONGLETS = [
   { cle: 'evenements', libelle: 'Événements' },
+  { cle: 'calendriers', libelle: 'Calendriers' },
   { cle: 'lieux', libelle: 'Lieux' },
 ]
 
@@ -25,6 +27,7 @@ export function Agenda() {
         {ONGLETS.map((o) => <Tab key={o.cle} value={o.cle} label={o.libelle} />)}
       </Tabs>
       {onglet === 'evenements' && <Evenements />}
+      {onglet === 'calendriers' && <Calendriers />}
       {onglet === 'lieux' && <Lieux />}
     </Stack>
   )

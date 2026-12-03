@@ -45,6 +45,15 @@ function useListe<T>(chemin: string) {
 }
 
 export const useEvenements = () => useListe<Evenement>('/api/evenements')
+export interface DefinitionCalendrier {
+  organisateurs?: { id: string, descendants: boolean }[]
+  groupes?: string[]
+  sousTypes?: string[]
+  categories?: string[]
+}
+export interface Calendrier { id: string, slug: string, titre: string, acces: 'public' | 'lien', jeton: string | null, definition: DefinitionCalendrier }
+
+export const useCalendriers = () => useListe<Calendrier>('/api/calendriers')
 export const useLieux = () => useListe<Lieu>('/api/lieux')
 export const useCategories = () => useListe<Categorie>('/api/categories')
 
