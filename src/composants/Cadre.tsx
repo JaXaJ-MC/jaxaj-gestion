@@ -1,10 +1,16 @@
 import AccountCircle from '@mui/icons-material/AccountCircle'
+import Apps from '@mui/icons-material/Apps'
+import EventIcon from '@mui/icons-material/Event'
+import Groups from '@mui/icons-material/Groups'
 import PersonAdd from '@mui/icons-material/PersonAdd'
 import AppBar from '@mui/material/AppBar'
 import Box from '@mui/material/Box'
+import ButtonBase from '@mui/material/ButtonBase'
 import Button from '@mui/material/Button'
 import Container from '@mui/material/Container'
 import IconButton from '@mui/material/IconButton'
+import Popover from '@mui/material/Popover'
+import Typography from '@mui/material/Typography'
 import ListItemText from '@mui/material/ListItemText'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
@@ -16,12 +22,20 @@ import { useSession } from '../api/session'
 import { CHARTE } from '../theme'
 import { Logo } from './Embleme'
 
+/** Applications de l'outil de gestion, affichées en grille ; celles pas encore faites sont grisées. */
+const APPLICATIONS = [
+  { cle: 'membres', nom: 'Membres', chemin: '/', pret: true, icone: <Groups />, couleur: CHARTE.jokerVert },
+  { cle: 'evenements', nom: 'Événements', chemin: '/evenements-gestion', pret: false, icone: <EventIcon />, couleur: CHARTE.jokerViolet },
+]
+
 const lien = { color: 'rgba(255,255,255,.7)', '&.active': { color: '#fff', bgcolor: 'rgba(255,255,255,.10)' } }
 
 export function Cadre() {
   const { utilisateur } = useSession()
   const naviguer = useNavigate()
   const [menu, setMenu] = useState<HTMLElement | null>(null)
+  const [menuApps, setMenuApps] = useState<HTMLElement | null>(null)
+  const applications = APPLICATIONS.filter((a) => (utilisateur?.droits ?? []).some((d) => d.startsWith(`${a.cle}:`)))
   const admin = utilisateur?.droits.includes('membres:admin') ?? false
   // Créer une fiche : inscription (ou gestion), ou accueil.
   const creer = (utilisateur?.droits ?? []).some((d) => /^membres:(admin|gestion|inscription|accueil)(:|$)/.test(d))
@@ -39,6 +53,22 @@ export function Cadre() {
           {admin && <Button component={NavLink} to="/groupes" sx={{ ...lien, display: { xs: 'none', md: 'inline-flex' } }}>Groupes</Button>}
           {admin && <Button component={NavLink} to="/doublons" sx={{ ...lien, display: { xs: 'none', md: 'inline-flex' } }}>Doublons</Button>}
           <Box sx={{ flex: 1 }} />
+          <IconButton color="inherit" aria-label="Applications" aria-haspopup="true" onClick={(e) => setMenuApps(e.currentTarget)}>
+            <Apps />
+          </IconButton>
+          <Popover anchorEl={menuApps} open={!!menuApps} onClose={() => setMenuApps(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+            transformOrigin={{ vertical: 'top', horizontal: 'right' }} slotProps={{ paper: { sx: { borderRadius: 4, p: 1.5, mt: 0.5 } } }}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 92px)', gap: 0.5 }}>
+              {applications.map((a) => (
+                <ButtonBase key={a.cle} disabled={!a.pret} onClick={() => { setMenuApps(null); naviguer(a.chemin) }}
+                  sx={{ flexDirection: 'column', gap: 0.75, p: 1, borderRadius: 3, opacity: a.pret ? 1 : 0.5, '&:hover': { bgcolor: 'action.hover' } }}>
+                  <Box sx={{ width: 48, height: 48, borderRadius: '50%', display: 'grid', placeItems: 'center', color: '#fff', bgcolor: a.couleur }}>{a.icone}</Box>
+                  <Typography variant="body2" sx={{ textAlign: 'center', lineHeight: 1.2 }}>{a.nom}</Typography>
+                  {!a.pret && <Typography variant="caption" color="text.secondary" sx={{ mt: -0.5 }}>bientôt</Typography>}
+                </ButtonBase>
+              ))}
+            </Box>
+          </Popover>
           <IconButton color="inherit" aria-label="Mon compte" onClick={(e) => setMenu(e.currentTarget)}>
             <AccountCircle />
           </IconButton>
