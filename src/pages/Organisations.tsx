@@ -72,7 +72,7 @@ export function Organisations() {
           const au_dessus = chaine(o.id)
           return (
             <LigneHistorique key={o.id} enCours={false}>
-              <Pastille couleurs={couleursDe(o.id, structures).couleurs} />
+              <Pastille couleurs={couleursDe(o.id, structures).couleurs} liseret={couleursDe(o.id, structures).liseret} />
               <Typography sx={{ fontWeight: 600, minWidth: 150 }}>{o.nom}</Typography>
               <Typography variant="body2" color="text.secondary" component="span">
                 {au_dessus.length
@@ -94,7 +94,7 @@ export function Organisations() {
         })}
       </Section>
 
-      {coloration && <DialogueCouleurs id={coloration.id} nom={coloration.nom} couleurs={coloration.couleurs} texte={coloration.couleurTexte}
+      {coloration && <DialogueCouleurs id={coloration.id} nom={coloration.nom} couleurs={coloration.couleurs} texte={coloration.couleurTexte} liseret={coloration.couleurLiseret}
         heritees={couleursDe(coloration.id, structures).couleurs} fermer={() => setColoration(null)} apres={recharger} />}
 
       <Dialog open={!!edition} onClose={() => setEdition(null)} fullWidth maxWidth="xs">

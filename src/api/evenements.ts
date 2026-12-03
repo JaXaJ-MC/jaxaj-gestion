@@ -38,7 +38,7 @@ export interface Evenement {
   debut: string | null, fin: string | null, regle: string | null, valideDu: string | null, valideAu: string | null
   lieu: { id: string, nom: string, commune: string | null } | null
   categorie: string | null, statut: Statut, ouvertJusqua: Niveau, lienInscription: string | null
-  organisateurs: { entite: string, nom: string, sousType: string | null, principal: boolean, couleurs: string[], couleurTexte: string | null }[]
+  organisateurs: { entite: string, nom: string, sousType: string | null, principal: boolean, couleurs: string[], couleurTexte: string | null, couleurLiseret: string | null }[]
   exceptions: ExceptionSerie[]
   source: string | null
 }

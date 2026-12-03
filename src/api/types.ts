@@ -38,6 +38,7 @@ export interface Structure {
   statut: 'actif' | 'disparu'
   couleurs: string[]        // les siennes : la principale, puis des bandes (vide : elle prend celles dont elle dépend)
   couleurTexte: string | null
+  couleurLiseret: string | null   // contour facultatif
 }
 
 /** Un lien famille vu d'une fiche ; `nom` est vide si la personne est hors du périmètre de l'utilisateur. */

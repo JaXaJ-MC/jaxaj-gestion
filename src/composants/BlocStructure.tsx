@@ -34,7 +34,7 @@ export function BlocStructure({ id, sousType, structures, groupes, recharger }: 
         ['Sous-type', sousType ? SOUS_TYPES[sousType] : '—'],
         ['Couleurs', <Stack key="couleurs" component="span" direction="row" spacing={1} sx={{ alignItems: 'center' }}>
           {effectives.couleurs.length
-            ? <EtiquetteOrganisateur nom={moi?.nom ?? 'Aperçu'} couleurs={effectives.couleurs} texte={effectives.texte} />
+            ? <EtiquetteOrganisateur nom={moi?.nom ?? 'Aperçu'} couleurs={effectives.couleurs} texte={effectives.texte} liseret={effectives.liseret} />
             : <Typography component="span" color="text.secondary">aucune</Typography>}
           {moi && !moi.couleurs.length && effectives.couleurs.length > 0 && <Typography component="span" variant="body2" color="text.secondary">(héritées)</Typography>}
           {aLeDroit('membres', 'admin') && recharger && <Link component="button" type="button" color="secondary" onClick={() => setColoration(true)}>Modifier</Link>}
@@ -47,7 +47,7 @@ export function BlocStructure({ id, sousType, structures, groupes, recharger }: 
           ? <Stack component="span" direction="row" sx={{ flexWrap: 'wrap', columnGap: 1.2 }}>{enfants.map(lien)}</Stack>
           : <Typography component="span" color="text.secondary">personne</Typography>],
       ]} />
-      {coloration && moi && recharger && <DialogueCouleurs id={id} nom={moi.nom} couleurs={moi.couleurs} texte={moi.couleurTexte}
+      {coloration && moi && recharger && <DialogueCouleurs id={id} nom={moi.nom} couleurs={moi.couleurs} texte={moi.couleurTexte} liseret={moi.couleurLiseret}
         heritees={effectives.couleurs} fermer={() => setColoration(false)} apres={recharger} />}
     </Section>
   )

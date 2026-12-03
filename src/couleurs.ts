@@ -3,7 +3,7 @@
 import { ascendants, parents } from './arbre'
 import type { Structure } from './api/types'
 
-export interface Couleurs { couleurs: string[], texte: string | null }
+export interface Couleurs { couleurs: string[], texte: string | null, liseret: string | null }
 
 /** Le texte lisible sur un fond : noir sur clair, blanc sur foncé (luminance relative simplifiée). */
 export function texteSur(fond: string): string {
@@ -17,7 +17,7 @@ export function couleursDe(id: string, structures: Structure[]): Couleurs {
   const parNom = new Map(structures.map((s) => [s.id, s]))
   for (const x of [id, ...ascendants(id, parents(structures))]) {
     const s = parNom.get(x)
-    if (s?.couleurs?.length) return { couleurs: s.couleurs, texte: s.couleurTexte }
+    if (s?.couleurs?.length) return { couleurs: s.couleurs, texte: s.couleurTexte, liseret: s.couleurLiseret }
   }
-  return { couleurs: [], texte: null }
+  return { couleurs: [], texte: null, liseret: null }
 }

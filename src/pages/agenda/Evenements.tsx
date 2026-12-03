@@ -54,7 +54,7 @@ export function Evenements() {
             <Typography variant="body2" color="text.secondary">{quand(e)}</Typography>
           </Stack>
           <Stack direction="row" sx={{ gap: 0.6, flexWrap: 'wrap', alignItems: 'center' }}>
-            {e.organisateurs.map((o) => <EtiquetteOrganisateur key={o.entite} nom={o.nom} couleurs={o.couleurs} texte={o.couleurTexte} principal={o.principal} />)}
+            {e.organisateurs.map((o) => <EtiquetteOrganisateur key={o.entite} nom={o.nom} couleurs={o.couleurs} texte={o.couleurTexte} liseret={o.couleurLiseret} principal={o.principal} />)}
             {e.lieu && <Typography variant="body2" color="text.secondary">{e.lieu.nom}</Typography>}
             {e.ouvertJusqua !== 'public' && <Chip size="small" color="warning" label={NIVEAUX.find((n) => n.code === e.ouvertJusqua)?.libelle} />}
             {e.statut !== 'confirme' && <Chip size="small" color={e.statut === 'annule' ? 'error' : 'default'} label={STATUTS.find((s) => s.code === e.statut)?.libelle} />}

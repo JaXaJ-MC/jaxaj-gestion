@@ -6,8 +6,10 @@ import Dialog from '@mui/material/Dialog'
 import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
+import FormControlLabel from '@mui/material/FormControlLabel'
 import IconButton from '@mui/material/IconButton'
 import Stack from '@mui/material/Stack'
+import Switch from '@mui/material/Switch'
 import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import Typography from '@mui/material/Typography'
@@ -22,13 +24,15 @@ const MAX = 4
  * Les couleurs d'une structure : la principale, jusqu'à trois bandes, et la couleur du texte posé dessus.
  * `heritees` : ce qu'elle prend aujourd'hui de ce dont elle dépend, montré quand elle n'a pas de couleur propre.
  */
-export function DialogueCouleurs({ id, nom, couleurs, texte, heritees, fermer, apres }: {
-  id: string, nom: string, couleurs: string[], texte: string | null, heritees: string[], fermer: () => void, apres: () => void
+export function DialogueCouleurs({ id, nom, couleurs, texte, liseret, heritees, fermer, apres }: {
+  id: string, nom: string, couleurs: string[], texte: string | null, liseret: string | null, heritees: string[], fermer: () => void, apres: () => void
 }) {
   const [liste, setListe] = useState<string[]>(couleurs)
   const [choixTexte, setChoixTexte] = useState<'auto' | 'noir' | 'blanc' | 'perso'>(
     !texte ? 'auto' : texte === '#000000' ? 'noir' : texte === '#FFFFFF' ? 'blanc' : 'perso')
   const [texteHex, setTexteHex] = useState(texte ?? '#FF0000')
+  const [avecLiseret, setAvecLiseret] = useState(!!liseret)
+  const [liseretHex, setLiseretHex] = useState(liseret ?? '#FF0000')
   const [erreur, setErreur] = useState<string | null>(null)
   const majuscules = (c: string) => c.toUpperCase()
   const texteChoisi = choixTexte === 'noir' ? '#000000' : choixTexte === 'blanc' ? '#FFFFFF' : choixTexte === 'perso' ? texteHex.toUpperCase() : null
@@ -37,7 +41,7 @@ export function DialogueCouleurs({ id, nom, couleurs, texte, heritees, fermer, a
     e.preventDefault()
     setErreur(null)
     try {
-      await api('membres', `/api/structures/${id}/couleurs`, { methode: 'PUT', corps: { couleurs: liste.map(majuscules), texte: liste.length ? texteChoisi : null } })
+      await api('membres', `/api/structures/${id}/couleurs`, { methode: 'PUT', corps: { couleurs: liste.map(majuscules), texte: liste.length ? texteChoisi : null, liseret: liste.length && avecLiseret ? liseretHex.toUpperCase() : null } })
       apres()
       fermer()
     } catch (err) {
@@ -85,9 +89,18 @@ export function DialogueCouleurs({ id, nom, couleurs, texte, heritees, fermer, a
                     </Stack>
                   )}
                 </Stack>
+                <Stack spacing={0.5}>
+                  <FormControlLabel control={<Switch checked={avecLiseret} onChange={(e) => setAvecLiseret(e.target.checked)} />} label="Liseré (contour)" />
+                  {avecLiseret && (
+                    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                      <input type="color" value={liseretHex} aria-label="Couleur du liseré" onChange={(e) => setLiseretHex(e.target.value)} style={{ width: 56, height: 36, border: 'none', background: 'none' }} />
+                      <Typography variant="body2" color="text.secondary">{liseretHex.toUpperCase()}</Typography>
+                    </Stack>
+                  )}
+                </Stack>
                 <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                   <Typography variant="body2" color="text.secondary">Aperçu</Typography>
-                  <EtiquetteOrganisateur nom={nom} couleurs={liste.map(majuscules)} texte={texteChoisi ?? texteSur(liste[0])} />
+                  <EtiquetteOrganisateur nom={nom} couleurs={liste.map(majuscules)} texte={texteChoisi ?? texteSur(liste[0])} liseret={avecLiseret ? liseretHex.toUpperCase() : null} />
                 </Stack>
               </>
             )}
