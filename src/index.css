@@ -1,12 +1,1 @@
-/* Le thème MUI (src/theme.ts) porte l'essentiel du style. Restent ici les étiquettes
-   d'association, à leurs couleurs franches (charte du club). */
-.etiquette {
-  display: inline-flex; align-items: center; gap: .3rem;
-  font-size: .74rem; font-weight: 700; line-height: 1.6;
-  padding: 0 .55rem; border-radius: 6px; white-space: nowrap;
-}
-.asso-club { background: #000; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); }
-.asso-productions { background: #fff; color: #000; }
-.asso-euskadi { background: #dc241f; color: #fff; box-shadow: inset 0 -3px 0 #009543; }
-.asso-bearn { background: #ffd700; color: #000; box-shadow: inset 4px 0 0 #ff0000, inset -4px 0 0 #0000ff; padding: 0 .7rem; }
-.asso-autre { background: #3a3a3e; color: #fff; }
+/* Le thème MUI (src/theme.ts) porte le style ; les couleurs des organisateurs viennent de leur fiche. */

@@ -15,6 +15,7 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import Typography from '@mui/material/Typography'
 import { useState, type FormEvent } from 'react'
 import { api, ErreurApi } from '../api/client'
+import { rafraichirStructuresPartagees } from '../api/structures'
 import { texteSur } from '../couleurs'
 import { EtiquetteOrganisateur } from './Pastille'
 
@@ -43,6 +44,7 @@ export function DialogueCouleurs({ id, nom, couleurs, texte, liseret, heritees, 
     try {
       await api('membres', `/api/structures/${id}/couleurs`, { methode: 'PUT', corps: { couleurs: liste.map(majuscules), texte: liste.length ? texteChoisi : null, liseret: liste.length && avecLiseret ? liseretHex.toUpperCase() : null } })
       apres()
+      rafraichirStructuresPartagees()
       fermer()
     } catch (err) {
       setErreur((err as ErreurApi).message)
