@@ -135,6 +135,21 @@ function FormulaireCalendrier({ calendrier, fermer, recharger, categories }: {
               <MenuItem value="lien">Par lien secret</MenuItem>
             </TextField>
 
+            {c && (
+              <Stack spacing={0.5} sx={{ bgcolor: 'action.hover', borderRadius: 2, p: 1.5 }}>
+                <Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}>
+                  <Typography variant="subtitle2">Aperçu en</Typography>
+                  {[anneeCourante, anneeCourante + 1].map((a) => <Chip key={a} size="small" label={a} color={a === annee ? 'primary' : 'default'} onClick={() => { setApercu(null); setAnnee(a) }} />)}
+                </Stack>
+                {!apercu && <CircularProgress size={18} />}
+                {apercu && <Typography variant="body2" color="text.secondary">
+                  {titres.length} événement{titres.length > 1 ? 's' : ''}, {apercu.filter((o) => o.statut !== 'annule').length} occurrence{apercu.filter((o) => o.statut !== 'annule').length > 1 ? 's' : ''}
+                  {titres.length ? ` : ${titres.join(', ')}` : ''}. {apercu[0] && `Premier : ${dateFr(apercu[0].debut)}.`}
+                  {' '}(Reflète le calendrier enregistré.)
+                </Typography>}
+                {adresse && <Link href={adresse} target="_blank" rel="noopener" variant="body2">Voir l'image du calendrier</Link>}
+              </Stack>
+            )}
             <Typography variant="subtitle2" sx={{ pt: 0.5 }}>Ce que le calendrier montre (vide = tout)</Typography>
             <Autocomplete multiple options={(structures ?? []).filter((s) => s.statut === 'actif')} value={orgs.map((o) => parId.get(o.id)).filter((s) => !!s)}
               onChange={(_, v) => setOrgs(v.map((s) => ({ id: s.id, descendants: orgs.find((o) => o.id === s.id)?.descendants ?? false })))}
@@ -156,20 +171,6 @@ function FormulaireCalendrier({ calendrier, fermer, recharger, categories }: {
               getOptionLabel={(t) => SOUS_TYPES[t]} renderInput={(p) => <TextField {...p} label="Type d'organisateur" />} />
             <Autocomplete multiple options={categories} value={cats} onChange={(_, v) => setCats(v)} renderInput={(p) => <TextField {...p} label="Catégories" />} />
 
-            {c && (
-              <Stack spacing={0.5} sx={{ borderTop: '1px solid', borderTopColor: 'divider', pt: 1.5 }}>
-                <Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}>
-                  <Typography variant="subtitle2">Ce que le calendrier enregistré montre en</Typography>
-                  {[anneeCourante, anneeCourante + 1].map((a) => <Chip key={a} size="small" label={a} color={a === annee ? 'primary' : 'default'} onClick={() => { setApercu(null); setAnnee(a) }} />)}
-                </Stack>
-                {!apercu && <CircularProgress size={18} />}
-                {apercu && <Typography variant="body2" color="text.secondary">
-                  {titres.length} événement{titres.length > 1 ? 's' : ''}, {apercu.filter((o) => o.statut !== 'annule').length} occurrence{apercu.length > 1 ? 's' : ''}
-                  {titres.length ? ` : ${titres.join(', ')}` : ''}. {apercu[0] && `Premier : ${dateFr(apercu[0].debut)}.`}
-                </Typography>}
-                {adresse && <Link href={adresse} target="_blank" rel="noopener" variant="body2">Voir l'image du calendrier</Link>}
-              </Stack>
-            )}
             {confirmer && c && (
               <Alert severity="warning" action={<Button color="inherit" size="small" onClick={() => agir(() => api('evenements', `/api/calendriers/${c.id}`, { methode: 'DELETE' }))}>Supprimer</Button>}>
                 Supprimer ce calendrier ? Les adresses déjà diffusées cesseront de fonctionner.
