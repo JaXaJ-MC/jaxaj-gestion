@@ -18,7 +18,7 @@ export const STATUTS: { code: Statut, libelle: string }[] = [
   { code: 'annule', libelle: 'Annulé' },
 ]
 
-export interface Lieu { id: string, nom: string, commune: string | null, departement: string | null, pays: string, latitude: string | null, longitude: string | null }
+export interface Lieu { id: string, nom: string, commune: string | null, departement: string | null, pays: string, latitude: string | null, longitude: string | null, googlePlaceId: string | null }
 export interface Categorie { code: string, libelle: string }
 export interface ExceptionSerie {
   id: string, jour: string, type: 'annulee' | 'deplacee' | 'modifiee'
@@ -47,3 +47,15 @@ function useListe<T>(chemin: string) {
 export const useEvenements = () => useListe<Evenement>('/api/evenements')
 export const useLieux = () => useListe<Lieu>('/api/lieux')
 export const useCategories = () => useListe<Categorie>('/api/categories')
+
+/** Adresse d'un lieu sur Google Maps : par son identifiant s'il est connu, sinon par ses coordonnées ou son nom. */
+export function lienCarte(l: Pick<Lieu, 'nom' | 'commune' | 'latitude' | 'longitude' | 'googlePlaceId'>): string {
+  const q = l.latitude && l.longitude ? `${l.latitude},${l.longitude}` : [l.nom, l.commune].filter(Boolean).join(' ')
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}${l.googlePlaceId ? `&query_place_id=${encodeURIComponent(l.googlePlaceId)}` : ''}`
+}
+
+export interface SuggestionLieu { id: string, nom: string, detail: string }
+export interface DetailLieu {
+  googlePlaceId: string, nom: string, adresse: string | null, commune: string | null, departement: string | null
+  pays: string | null, latitude: number | null, longitude: number | null
+}
