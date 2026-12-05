@@ -237,3 +237,12 @@ export const enCoursLe = (debut: string, fin: string | null, jour: string) =>
 export interface LienMembreDe { id: string, collectif: string, nom: string, type: 'artiste' | 'structure', role: string | null, debut: string | null, fin: string | null }
 export interface MembreDuCollectif { id: string, personne: string, nom: string, role: string | null, debut: string | null, fin: string | null }
 export interface Appartenances { membreDe: LienMembreDe[], membres: MembreDuCollectif[] }
+
+/** Qui a créé et modifié, et quand (administration). `null` : ligne antérieure à la traçabilité, ou sans utilisateur. */
+export interface Auteur { id: string, nom: string }
+export interface Trace { creeLe: string, creePar: Auteur | null, modifieLe: string, modifiePar: Auteur | null }
+export interface Tracabilite {
+  fiche: Trace
+  adhesions: (Trace & { id: string, association: string, categorie: string })[]
+  paiements: (Trace & { id: string, montant: string, datePaiement: string })[]
+}
