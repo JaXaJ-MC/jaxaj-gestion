@@ -145,6 +145,7 @@ export interface Compte {
 
 export interface Expediteur {
   cle: string
+  configure: boolean   // false : aucun e-mail ne peut en partir (mot de passe d'application absent du serveur)
   association: string | null
   adresse: string
   nom: string

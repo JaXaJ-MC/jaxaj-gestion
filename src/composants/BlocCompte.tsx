@@ -20,6 +20,11 @@ import { dateFr, type Compte, type Expediteur, type Personne } from '../api/type
 import { Definitions } from './Definitions'
 import { Section } from './Section'
 
+/** Les adresses d'envoi : celles dont le serveur n'a pas le mot de passe d'application sont grisées. */
+const optionsExpediteurs = (liste: Expediteur[]) => liste.map((x) => (
+  <MenuItem key={x.cle} value={x.cle} disabled={!x.configure}>{x.nom} ({x.adresse}){x.configure ? '' : ' : non configurée'}</MenuItem>
+))
+
 const ROLES_COMPTE = [
   { droit: 'comptes:admin', libelle: 'Gérer les comptes', perimetre: false },
   { droit: 'membres:admin', libelle: 'Membres : tous les droits', perimetre: false },
@@ -36,7 +41,9 @@ export function BlocCompte({ personne }: { personne: Personne }) {
   const ref = useReference()
   const [compte, setCompte] = useState<Compte | null | undefined>(undefined)
   const [expediteurs, setExpediteurs] = useState<Expediteur[]>([])
-  const [ouvert, setOuvert] = useState<'creer' | 'modifier' | false>(false)
+  const [ouvert, setOuvert] = useState<'creer' | 'modifier' | 'renvoyer' | false>(false)
+  const [emailRenvoi, setEmailRenvoi] = useState('')
+  const [expediteurRenvoi, setExpediteurRenvoi] = useState('')
   const [email, setEmail] = useState(personne.email ?? '')
   const [coches, setCoches] = useState<Record<string, string[]>>({})  // droit → associations ([] = toutes)
   const [expediteur, setExpediteur] = useState('')
@@ -50,7 +57,7 @@ export function BlocCompte({ personne }: { personne: Personne }) {
     charger()
     api<Expediteur[]>('comptes', '/api/expediteurs').then((e) => {
       setExpediteurs(e)
-      setExpediteur(e.find((x) => x.par_defaut)?.cle ?? '')
+      setExpediteur((e.find((x) => x.par_defaut && x.configure) ?? e.find((x) => x.configure))?.cle ?? '')
     }).catch(() => {})
   }, [charger])
 
@@ -60,10 +67,11 @@ export function BlocCompte({ personne }: { personne: Personne }) {
     return p ? `${a}:${r} · ${ref?.organisations.find((o) => o.id === p)?.nom ?? p}` : d
   }
 
-  async function inviter(e?: FormEvent, renvoi = false) {
+  async function inviter(e?: FormEvent) {
     e?.preventDefault()
     setEnvoi(true)
     setMessage(null)
+    const renvoi = ouvert === 'renvoyer'
     const droits = renvoi ? [] : Object.entries(coches).flatMap(([d, assos]) => (assos.length ? assos.map((a) => `${d}:${a}`) : [d]))
     try {
       if (ouvert === 'modifier') {
@@ -74,16 +82,29 @@ export function BlocCompte({ personne }: { personne: Personne }) {
       }
       const c = await api<Compte>('comptes', '/api/comptes', {
         methode: 'POST',
-        corps: { personne: personne.id, email: renvoi ? compte!.email : email, droits, expediteur: renvoi ? compte!.expediteur : expediteur },
+        corps: { personne: personne.id, email: renvoi ? emailRenvoi : email, droits, expediteur: renvoi ? expediteurRenvoi : expediteur },
       })
       setCompte(c)
       setOuvert(false)
       setMessage({ type: 'success', texte: `Invitation envoyée à ${c.email}.` })
     } catch (err) {
       setMessage({ type: 'error', texte: (err as ErreurApi).message })
+      // 502 : le compte est créé mais l'e-mail n'est pas parti. On referme la fenêtre et on recharge, pour proposer de renvoyer.
+      if ((err as ErreurApi).statut === 502) {
+        setOuvert(false)
+        charger()
+      }
     } finally {
       setEnvoi(false)
     }
+  }
+
+  function ouvrirRenvoi() {
+    setEmailRenvoi(compte!.email)
+    setExpediteurRenvoi(expediteurs.find((x) => x.cle === compte!.expediteur && x.configure)?.cle
+      ?? (expediteurs.find((x) => x.par_defaut && x.configure) ?? expediteurs.find((x) => x.configure))?.cle ?? '')
+    setMessage(null)
+    setOuvert('renvoyer')
   }
 
   /** Coches d'après les droits du compte : « membres:gestion:<asso> » → { 'membres:gestion': [asso] }. */
@@ -122,13 +143,14 @@ export function BlocCompte({ personne }: { personne: Personne }) {
             ['État', !compte.actif ? 'désactivé' : compte.active
               ? `actif${compte.derniere_connexion ? `, dernière connexion le ${dateFr(compte.derniere_connexion)}` : ''}`
               : `invitation envoyée le ${dateFr(compte.invite_le)}, pas encore activé`],
+            ...(!compte.active ? [['Invitation envoyée depuis', (() => { const x = expediteurs.find((y) => y.cle === compte.expediteur); return x ? `${x.nom} (${x.adresse})${x.configure ? '' : ' : non configurée, rien n\'est parti'}` : compte.expediteur })()] as [string, string]] : []),
             ['Droits', compte.droits.length
               ? <Stack direction="row" spacing={0.5} sx={{ flexWrap: 'wrap', rowGap: 0.5 }}>{compte.droits.map((d) => <Chip key={d} size="small" label={libelleDroit(d)} />)}</Stack>
               : 'aucun'],
           ]} />
           <Stack direction="row" spacing={1} sx={{ mt: 1.5, flexWrap: 'wrap', rowGap: 1 }}>
             <Button variant="outlined" onClick={ouvrirModification}>Modifier les droits</Button>
-            {!compte.active && <Button variant="outlined" disabled={envoi} onClick={() => inviter(undefined, true)}>Renvoyer l'invitation</Button>}
+            {!compte.active && <Button variant="outlined" disabled={envoi} onClick={ouvrirRenvoi}>Renvoyer l'invitation…</Button>}
             <Button color={compte.actif ? 'error' : 'primary'} onClick={basculerActif}>{compte.actif ? 'Désactiver' : 'Réactiver'}</Button>
           </Stack>
         </>
@@ -136,11 +158,21 @@ export function BlocCompte({ personne }: { personne: Personne }) {
 
       <Dialog open={!!ouvert} onClose={() => setOuvert(false)} fullWidth maxWidth="sm">
         <form onSubmit={inviter}>
-          <DialogTitle>{ouvert === 'modifier' ? 'Modifier les droits' : 'Transformer en compte'}</DialogTitle>
+          <DialogTitle>{ouvert === 'modifier' ? 'Modifier les droits' : ouvert === 'renvoyer' ? 'Renvoyer l\'invitation' : 'Transformer en compte'}</DialogTitle>
           <DialogContent>
             <Stack spacing={2.2} sx={{ pt: 1 }}>
               {ouvert === 'creer' && <TextField label="Adresse e-mail" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />}
-              <Box>
+              {ouvert === 'renvoyer' && (
+                <>
+                  <TextField label="Adresse e-mail du destinataire" type="email" value={emailRenvoi} onChange={(e) => setEmailRenvoi(e.target.value)} required
+                    helperText="Corrigez-la si l'invitation n'est jamais arrivée." />
+                  <TextField select label="Envoyer l'invitation depuis" value={expediteurRenvoi} onChange={(e) => setExpediteurRenvoi(e.target.value)} required
+                    helperText="Si l'adresse d'envoi ne marche pas, choisissez-en une autre. Un nouveau lien est envoyé ; l'ancien ne fonctionne plus.">
+                    {optionsExpediteurs(expediteurs)}
+                  </TextField>
+                </>
+              )}
+              {ouvert !== 'renvoyer' && <Box>
                 <FormLabel component="legend">Droits</FormLabel>
                 {ROLES_COMPTE.map((r) => (
                   <Stack key={r.droit} direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ alignItems: { sm: 'center' }, minHeight: 48 }}>
@@ -162,29 +194,29 @@ export function BlocCompte({ personne }: { personne: Personne }) {
                           setCoches((c) => ({ ...c, [r.droit]: assos }))
                           // L'invitation part par défaut de l'adresse de l'association concernée.
                           const x = expediteurs.find((x) => x.association === assos[0])
-                          if (x && ouvert === 'creer') setExpediteur(x.cle)
+                          if (x?.configure && ouvert === 'creer') setExpediteur(x.cle)
                         }}>
                         {associations.map((a) => <MenuItem key={a.id} value={a.id}>{a.nom}</MenuItem>)}
                       </TextField>
                     )}
                   </Stack>
                 ))}
-              </Box>
+              </Box>}
               {ouvert === 'creer' && (
                 <>
                   <TextField select label="Envoyer l'invitation depuis" value={expediteur} onChange={(e) => setExpediteur(e.target.value)}>
-                    {expediteurs.map((x) => <MenuItem key={x.cle} value={x.cle}>{x.nom} ({x.adresse})</MenuItem>)}
+                    {optionsExpediteurs(expediteurs)}
                   </TextField>
                   <Typography variant="body2" color="text.secondary">La personne reçoit un lien, valable 7 jours, pour choisir son mot de passe.</Typography>
                 </>
               )}
-              <Typography variant="body2" color="text.secondary">Périmètre vide : toutes les associations. Plusieurs associations possibles (par exemple le Béarn et JaXaJ MC).</Typography>
+              {ouvert !== 'renvoyer' && <Typography variant="body2" color="text.secondary">Périmètre vide : toutes les associations. Plusieurs associations possibles (par exemple le Béarn et JaXaJ MC).</Typography>}
               {message?.type === 'error' && <Alert severity="error">{message.texte}</Alert>}
             </Stack>
           </DialogContent>
           <DialogActions>
             <Button onClick={() => setOuvert(false)}>Annuler</Button>
-            <Button type="submit" variant="contained" disabled={envoi}>{envoi ? 'Envoi…' : ouvert === 'modifier' ? 'Enregistrer' : 'Créer le compte et envoyer'}</Button>
+            <Button type="submit" variant="contained" disabled={envoi}>{envoi ? 'Envoi…' : ouvert === 'modifier' ? 'Enregistrer' : ouvert === 'renvoyer' ? 'Renvoyer' : 'Créer le compte et envoyer'}</Button>
           </DialogActions>
         </form>
       </Dialog>
