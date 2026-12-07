@@ -32,6 +32,15 @@ export function ActionsAdhesion({ adhesion, categories, apres }: { adhesion: Adh
       } else {
         await api('membres', `/api/adhesions/${adhesion.id}`, { methode: 'PATCH', corps: { fin: date } })
       }
+      // Les cotisations suivent aussitôt, sans défaire ce qui était considéré comme réglé (le mois en cours apparaît, la fin de
+      // l'ancien niveau et le début du nouveau se raccordent). Si le calcul échoue, l'adhésion est tout de même enregistrée.
+      try {
+        await api('membres', `/api/personnes/${idDe(adhesion.membre)}/cotisations/calcul`, { methode: 'POST', corps: { conserver: true } })
+      } catch (err) {
+        apres()
+        setErreur(`Enregistré, mais le calcul des cotisations a échoué (${(err as ErreurApi).message}) : relancez « Calculer les cotisations » depuis le bloc Cotisations.`)
+        return
+      }
       setMode(null)
       apres()
     } catch (err) {
@@ -58,7 +67,8 @@ export function ActionsAdhesion({ adhesion, categories, apres }: { adhesion: Adh
                 </TextField>
               )}
               <ChampDate libelle={mode === 'changer' ? 'À partir du' : 'Dernier jour'} valeur={date} changer={setDate} requis />
-              {mode === 'changer' && <Alert severity="info" variant="outlined">L'adhésion actuelle se termine la veille, la nouvelle commence à cette date.</Alert>}
+              {mode === 'clore' && <Alert severity="info" variant="outlined">Les cotisations sont recalculées aussitôt : celles d'après cette date disparaissent.</Alert>}
+              {mode === 'changer' && <Alert severity="info" variant="outlined">L'adhésion actuelle se termine la veille, la nouvelle commence à cette date. Les cotisations sont recalculées aussitôt.</Alert>}
               {erreur && <Alert severity="error">{erreur}</Alert>}
             </Stack>
           </DialogContent>
