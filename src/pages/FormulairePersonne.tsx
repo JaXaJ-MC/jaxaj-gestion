@@ -111,7 +111,9 @@ export function FormulairePersonne() {
     }
     try {
       const p = await api<Personne>('membres', id ? `/api/personnes/${id}` : '/api/personnes', { methode: id ? 'PATCH' : 'POST', corps })
-      if (limitee) {
+      // Une personne rejoint une association (sinon elle disparaîtrait de la vue du bureau) ; un club, une association ou un
+      // artiste n'adhère à rien : sa fiche est visible de toute capacité (voir docs/droits.md).
+      if (limitee && champs.type === 'personne') {
         await api('membres', '/api/adhesions', { methode: 'POST', corps: {
           membre: `/api/personnes/${p.id}`, association: `/api/organisations/${associationChoisie}`,
           categorie: `/api/categories/${categorie}`, debut: aujourdhuiIso(),
@@ -191,7 +193,7 @@ export function FormulairePersonne() {
                 )}
               </>
             )}
-            {limitee && (
+            {limitee && champs.type === 'personne' && (
               <Box sx={grille}>
                 <TextField select label="Adhésion à" value={associationChoisie} onChange={(e) => { setAssociation(e.target.value); setCategorie('') }} required>
                   {associationsLimitees.map((o) => <MenuItem key={o.id} value={o.id}>{o.nom}</MenuItem>)}
