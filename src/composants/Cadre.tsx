@@ -44,7 +44,7 @@ export function Cadre() {
     <>
       <AppBar position="sticky" elevation={0}>
         <Toolbar sx={{ gap: 1 }}>
-          <Box component={Link} to="/" sx={{ textDecoration: 'none', mr: 2 }}><Logo /></Box>
+          <Box component={Link} to="/" aria-label="Accueil" sx={{ display: 'flex', alignItems: 'center', mr: 2 }}><Logo hauteur={42} /></Box>
           {!agenda && <Button component={NavLink} to="/" end sx={lien}>Liste</Button>}
           {creer && <Button component={NavLink} to="/personnes/nouvelle" sx={{ ...lien, display: { xs: 'none', sm: 'inline-flex' } }}>Nouvelle fiche</Button>}
           {creer && <IconButton component={NavLink} to="/personnes/nouvelle" aria-label="Nouvelle fiche" sx={{ ...lien, display: { xs: 'inline-flex', sm: 'none' } }}>

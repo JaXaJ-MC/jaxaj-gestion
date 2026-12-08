@@ -10,12 +10,8 @@ export function Lauburu({ taille = 16, couleur = 'currentColor' }: { taille?: nu
   )
 }
 
-// Monogramme du club.
-export function Logo({ taille = '1.25rem' }: { taille?: string }) {
-  return (
-    <Box component="span" aria-label="JaXaJ MC" sx={{ fontWeight: 900, letterSpacing: '.02em', fontSize: taille, whiteSpace: 'nowrap', color: '#fff' }}>
-      JaXaJ{' '}
-      <Box component="span" sx={{ bgcolor: '#fff', color: '#000', px: '.3em', borderRadius: '3px', fontSize: '.88em' }}>MC</Box>
-    </Box>
-  )
+// Logo du club (JaXaJ MC, blanc, avec les bonnets de joker) : fichier de public/, à poser sur un fond sombre.
+// Les sources dessinées sont dans design/.
+export function Logo({ hauteur = 40 }: { hauteur?: number }) {
+  return <Box component="img" src="/logo-jaxaj-mc.svg" alt="JaXaJ MC" sx={{ height: hauteur, width: 'auto', display: 'block' }} />
 }

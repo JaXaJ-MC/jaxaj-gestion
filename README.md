@@ -58,3 +58,10 @@ npm run dev     # http://localhost:5173, relaie /comptes et /membres vers les AP
 ## Production
 
 `npm run build` produit `dist/`, à servir par nginx avec repli sur `index.html` pour les routes de l'interface ; nginx relaie `/comptes/` et `/membres/` vers les deux applications.
+
+## Logo et icônes
+
+- `design/` : les sources dessinées (Illustrator) : `logo-jaxaj-mc.svg` (JaXaJ MC, blanc sur fond noir) et `J-rond.svg` (le J de joker dans un rond). `J-rond.svg` porte aussi, dans des calques masqués, des variantes pour les chapitres (`JMCB` pour le Béarn, `JMCE` pour Euskadi avec l'ikurriña, un cadre rouge, etc.) : à réutiliser pour des emblèmes de chapitre.
+- `public/logo-jaxaj-mc.svg` : le même logo sans le fond noir, posé sur la barre du haut (composant `Logo`) et sur l'écran de connexion.
+- `public/favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`, `icone-192.png` : le J dans son rond, allégé (1 Ko) à partir de `design/J-rond.svg`, avec ses déclinaisons en PNG.
+
