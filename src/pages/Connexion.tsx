@@ -43,7 +43,7 @@ export function Connexion() {
   return (
     <Box sx={{ minHeight: '100vh', display: 'grid', placeItems: 'center', p: 2 }}>
       <Card sx={{ width: '100%', maxWidth: 400, overflow: 'hidden' }}>
-        <Box sx={{ bgcolor: CHARTE.noir, py: 2.5, display: 'flex', justifyContent: 'center' }}><Logo hauteur={110} /></Box>
+        <Box sx={{ bgcolor: CHARTE.noir, py: 2, display: 'flex', justifyContent: 'center' }}><Logo largeur="88%" /></Box>
         <CardContent component="form" onSubmit={soumettre} sx={{ p: 3 }}>
           <Stack spacing={2.2}>
             <Box component="h1" sx={visuallyHidden}>Connexion à JaXaJ MC</Box>
