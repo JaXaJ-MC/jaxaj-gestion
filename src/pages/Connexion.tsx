@@ -6,7 +6,7 @@ import CardContent from '@mui/material/CardContent'
 import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
-import Typography from '@mui/material/Typography'
+import { visuallyHidden } from '@mui/utils'
 import { useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import { connexion } from '../api/client'
@@ -46,7 +46,7 @@ export function Connexion() {
         <Box sx={{ bgcolor: CHARTE.noir, py: 2.5, display: 'flex', justifyContent: 'center' }}><Logo hauteur={110} /></Box>
         <CardContent component="form" onSubmit={soumettre} sx={{ p: 3 }}>
           <Stack spacing={2.2}>
-            <Typography variant="h6" component="h1" align="center">Gestion du club</Typography>
+            <Box component="h1" sx={visuallyHidden}>Connexion à JaXaJ MC</Box>
             <TextField label="E-mail" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="username" autoFocus />
             <TextField label="Mot de passe" type="password" value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)} required autoComplete="current-password" />
             {erreur && <Alert severity="error">{erreur}</Alert>}
