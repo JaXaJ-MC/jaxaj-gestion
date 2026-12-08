@@ -12,6 +12,6 @@ export function Lauburu({ taille = 16, couleur = 'currentColor' }: { taille?: nu
 
 // Logo du club (JaXaJ MC, blanc, avec les bonnets de joker) : fichier de public/, à poser sur un fond sombre.
 // Les sources dessinées sont dans design/.
-export function Logo({ hauteur = 40 }: { hauteur?: number }) {
+export function Logo({ hauteur = 40 }: { hauteur?: number | { xs: number, sm: number } }) {
   return <Box component="img" src="/logo-jaxaj-mc.svg" alt="JaXaJ MC" sx={{ height: hauteur, width: 'auto', display: 'block' }} />
 }

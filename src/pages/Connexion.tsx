@@ -43,8 +43,7 @@ export function Connexion() {
   return (
     <Box sx={{ minHeight: '100vh', display: 'grid', placeItems: 'center', p: 2 }}>
       <Card sx={{ width: '100%', maxWidth: 400, overflow: 'hidden' }}>
-        <Box sx={{ bgcolor: CHARTE.noir, py: 2.5, textAlign: 'center' }}><Logo hauteur={110} /></Box>
-        <Box sx={{ height: 3, background: `linear-gradient(90deg, ${CHARTE.jokerVert} 50%, ${CHARTE.jokerViolet} 50%)` }} />
+        <Box sx={{ bgcolor: CHARTE.noir, py: 2.5, display: 'flex', justifyContent: 'center' }}><Logo hauteur={110} /></Box>
         <CardContent component="form" onSubmit={soumettre} sx={{ p: 3 }}>
           <Stack spacing={2.2}>
             <Typography variant="h6" component="h1" align="center">Gestion du club</Typography>
